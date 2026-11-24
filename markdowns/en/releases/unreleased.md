@@ -27,11 +27,25 @@ kernelspec:
 
 +++
 
-### Bugfix 1: Fix the names of lambda parameters and `for`-clause loop variables being lost in deserialized mathematical models
+### Bugfix 1: Fix lambda parameters and temporary variables of `for` clauses clashing with other variables
 
-Fixed an issue where deserializing, with `jm.from_protobuf`, a mathematical model serialized with `jm.to_protobuf` lost the names of lambda parameters and of loop variables in the `for` clauses of comprehensions, and replaced them with names such as `x` and `x1`.
+Fixed an issue where lambda parameters and the temporary variables of `for` clauses in comprehensions clashed with already-defined decision variables, category labels, and so on, because the display names of variables were not handled well enough in $\LaTeX$ output and elsewhere.
+This issue appeared when, for example, a category label and an index had the same name, or when a model saved with Protobuf was deserialized: the model itself worked correctly, but it was displayed incorrectly in $\LaTeX$ output and in error output.
 
-For example, the names were replaced in a case like the following:
+When names clash, a number is now appended to the name as shown below, so that the clash is avoided:
+
+```{code-cell} ipython3
+import jijmodeling as jm
+
+problem = jm.Problem("problem")
+L = problem.CategoryLabel("L")
+x = problem.BinaryVar("x", dict_keys=L)
+
+jm.sum(L, lambda L: x[L])
+```
+
+In addition, because the display names of temporary variables were not stored in Protobuf, the following code was previously displayed as $\sum_{x=0}^{N-1}{x}_{x}$, in which the name of the temporary variable clashed with that of the decision variable $x$.
+It is now displayed with appropriate names:
 
 ```{code-cell} ipython3
 import jijmodeling as jm
@@ -45,20 +59,11 @@ deserialized = jm.from_protobuf(jm.to_protobuf(problem))
 deserialized.objective
 ```
 
-Previously, the objective function of the deserialized mathematical model was displayed as follows, with the lambda parameter `i` replaced by `x`, the same name as the decision variable:
-
-$$
-\sum_{x=0}^{N-1}{x}_{x}
-$$
-
-Starting with this release, it is displayed with the original name `i`.
-Data serialized by earlier releases, however, does not get the original names back when it is deserialized, and is displayed with names such as `x` and `x1`.
-
-The issue was limited to how expressions are displayed: it appeared in their $\LaTeX$ rendering, in their string representation, such as the one `print` shows, and in the expressions quoted in error messages.
+Note that Protobuf data serialized by earlier releases does not contain the names of temporary variables, so such a variable is displayed as, for example, $x1$ instead of $i$.
 
 ### Bugfix 2: Fix `jm.is_same` sometimes judging mathematical models with the same contents to be different
 
-Fixed an issue where comparing two mathematical models with the same contents by `jm.is_same` could return `False`, depending on how their objective functions were built.
+Fixed an issue where comparing two essentially identical mathematical models by `jm.is_same` could return `False`, depending on how their objective functions were set.
 
 For example, `False` was returned in a case like the following:
 
@@ -97,40 +102,7 @@ jm.is_same(deserialized, problem)
 Starting with this release, both comparisons return `True`.
 A mathematical model with a decision variable whose shape is given as a single expression, such as `(y + 1).shape()`, was also judged to be different from the original after deserialization; starting with this release, it is judged to be the same.
 
-In addition, although `jm.is_same` is documented not to compare `description`, it returned `False` when mathematical models or constraints differed only in their `description`, or when mathematical models differed only in the `description` of a category label they contain.
-Starting with this release, these descriptions are not compared either.
-
-### Bugfix 3: Fix lambda parameters and loop variables being displayed under the same name as a decision variable or another variable of the model
-
-Fixed an issue where a lambda parameter, or a loop variable in the `for` clause of a comprehension, that has the same name as a decision variable, a placeholder, or another variable of the model was displayed under that same name, so that the two could not be told apart.
-
-For example, the two could not be told apart in a case like the following:
-
-```{code-cell} ipython3
-import jijmodeling as jm
-
-
-def total(v, n):
-    return jm.sum(n, lambda x: v[x])
-
-
-problem = jm.Problem("problem")
-N = problem.Natural("N")
-x = problem.BinaryVar("x", shape=(N,))
-
-total(x, N)
-```
-
-In the code above, the parameter of the lambda inside the function `total` and the decision variable are both named `x`.
-Previously, this expression was displayed as follows, and the lambda parameter could not be told apart from the decision variable:
-
-$$
-\sum_{x=0}^{N-1}{x}_{x}
-$$
-
-Starting with this release, when the displayed expression or mathematical model contains a decision variable, a placeholder, or another variable with the same name, a lambda parameter or a loop variable is displayed under a name with a number appended, such as `x1`.
-
-This fix applies to the $\LaTeX$ rendering of expressions, to their string representation, such as the one `print` shows, and to the expressions quoted in error messages.
+In addition, although `jm.is_same` is documented not to compare `description`, it returned `False` when mathematical models or constraints differed only in their `description`, or when mathematical models differed only in the `description` of a category label they contain; these issues have been fixed as well.
 
 ## Other Changes
 
