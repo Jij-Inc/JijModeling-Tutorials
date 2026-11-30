@@ -51,7 +51,7 @@ The following optimization problem shows how a compound placeholder can represen
 ## Example of using a compound placeholder
 
 Suppose we have several knapsacks, each of which can hold only certain items.
-Let $\mathrm{Item}$ be the category label for the set of items. Each item $i$ has value $v_i$ and weight $w_i$.
+Let $L$ be the category label for the set of items. Each item $i$ has value $v_i$ and weight $w_i$.
 For each of the $N$ knapsacks, we are given its capacity $W_n$ and a list $\mathrm{avail}_n$ of the items it can hold.
 Each item can go in at most one knapsack. The binary decision variable $x_{i,n}$ records whether item $i$ goes in knapsack $n$. Our goal is to maximize the total value of the packed items.
 
