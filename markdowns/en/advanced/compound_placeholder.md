@@ -13,7 +13,7 @@ kernelspec:
 
 # Modeling irregular data with compound placeholders
 
-Starting with JijModeling 2.12.0, you can declare placeholders with composite types that combine containers such as dictionaries, arrays, and tuples.
+Starting with JijModeling 2.12.0, you can declare placeholders with composite types that nest dictionaries, streams, and tuples.
 We call these **compound placeholders**.
 To declare one, pass a nested type to the `dtype` keyword argument of {py:meth}`Problem.Placeholder <jijmodeling.Problem.Placeholder>`.
 You can build composite types with the following constructors.
@@ -27,8 +27,8 @@ You can build composite types with the following constructors.
 
 The rules for `K` are the same as for keys in an ordinary {doc}`placeholder dictionary <../basics/placeholders>`.
 For `V` and `T`, you can use any type specifier that `dtype` accepts.
-To declare a multidimensional array as the outermost container, use `shape` or `ndim`. There is currently no `dtype` constructor for nested multidimensional arrays.
-For example, `A` below is an $N \times M$ array. Each entry is a stream of pairs consisting of a label from $L$ and an integer.
+You cannot currently specify an array in `dtype`. To declare an array of compound values, use `shape` or `ndim` for the outer array and `dtype` for its elements.
+For example, `A` below is an $N \times M$ array. Each entry is a stream of pairs consisting of a value from the category label $L$ and an integer.
 
 ```{code-cell} ipython3
 import jijmodeling as jm
@@ -48,7 +48,7 @@ problem
 
 The following optimization problem shows how a compound placeholder can represent data whose shape varies from one entry to the next.
 
-## A multiple knapsack problem with assignment restrictions
+## Example of using a compound placeholder
 
 Suppose we have several knapsacks, each of which can hold only certain items.
 Let $\mathrm{Item}$ be the category label for the set of items. Each item $i$ has value $v_i$ and weight $w_i$.
