@@ -54,10 +54,7 @@ Suppose we have several knapsacks, each of which can hold only certain items.
 Let $L$ be the category label for the set of items. Each item $i$ has value $v_i$ and weight $w_i$.
 For each of the $N$ knapsacks, we are given its capacity $W_n$ and a list $\mathrm{avail}_n$ of the items it can hold.
 Each item can go in at most one knapsack. The binary decision variable $x_{i,n}$ records whether item $i$ goes in knapsack $n$. Our goal is to maximize the total value of the packed items.
-
 The number of eligible items in $\mathrm{avail}_n$ can vary with $n$.
-Earlier versions of JijModeling often used jagged arrays for data of this kind. When rows have different lengths, JijModeling cannot guarantee at model definition time that an index into a row is in bounds. For this reason, jagged arrays are deprecated in JijModeling 2.
-Here we can use a compound placeholder and iterate over the items in each row. This lets JijModeling type-check the model without requiring an index into the variable-length dimension.
 
 First, declare the placeholders.
 
@@ -174,3 +171,10 @@ solution = OMMXPySCIPOptAdapter.solve(instance)
 
 solution.decision_variables_df
 ```
+
+## Representing irregular arrays
+
+Earlier versions of JijModeling often represented irregular data like the example above using jagged arrays.
+Because their shape varies, JijModeling cannot guarantee at model definition time that array indices are in bounds. For this reason, jagged arrays are deprecated in JijModeling 2.
+As the multiple-knapsack example above shows, many of these use cases can now be represented safely with compound placeholders that include {py:attr}`~jijmodeling.DataType.STREAM`.
+Streams do not support random access. However, random access to jagged arrays is most often used to process values sequentially or to perform folds along axes of known length, so these operations can often be rewritten using compound placeholders as shown here.
