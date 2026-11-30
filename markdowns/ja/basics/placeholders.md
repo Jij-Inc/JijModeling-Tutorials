@@ -367,3 +367,8 @@ def knapsack_dict(problem: jm.DecoratedProblem):
 
 knapsack_dict
 ```
+
+## 複合型プレースホルダー
+
+JijModeling 2.12.0 以降では、さらに、配列・辞書・タプルなどがネストした、**複合型プレースホルダー**を宣言できるようになっています。
+このような複合型プレースホルダーを使って不定形のデータ構造を表す方法については、発展的な話題として {doc}`../advanced/compound_placeholder` で紹介しています。

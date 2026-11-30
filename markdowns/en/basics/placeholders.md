@@ -375,3 +375,8 @@ def knapsack_dict(problem: jm.DecoratedProblem):
 
 knapsack_dict
 ```
+
+## Compound placeholders
+
+Starting with JijModeling 2.12.0, you can declare **compound placeholders** that combine arrays, dictionaries, and tuples in nested structures.
+See {doc}`../advanced/compound_placeholder` for an example of how to represent data whose rows have different lengths.
