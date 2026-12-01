@@ -197,8 +197,6 @@ problem
 
 ### Sum depending on another index
 
-Each `a[i]` represents the range of indices from `0` to `a[i] - 1`. Use `less_than=N + 1` to allow `a[i] = N`, which includes all indices of `x`.
-
 +++
 
 #### Plain API
