@@ -288,9 +288,9 @@ JijModeling では以下の条件**すべて**が満たされている場合に�
 ```{code-cell} ipython3
 @jm.Problem.define("Possibly Overlapping Constraints")
 def problem(problem: jm.DecoratedProblem):
-    N = problem.Natural(ndim=1)
-    M = problem.Natural(ndim=1)
-    n = jm.max(N.max(), M.max()) + 1
+    n = problem.Natural()
+    N = problem.Natural(ndim=1, less_than=n)
+    M = problem.Natural(ndim=1, less_than=n)
     x = problem.IntegerVar(shape=n, lower_bound=0, upper_bound=10)
     problem += problem.Constraint("constr", [x[i] >= 1 for i in N])
     problem += problem.Constraint("constr", [x[i] <= 2 for i in M])
@@ -299,10 +299,10 @@ def problem(problem: jm.DecoratedProblem):
 problem
 ```
 
-この例では、 $N$, $M$ は一次元の添え字の集合であり、データを与えるまで重複しているかどうかはわかりません。たとえば、次のようなインスタンスデータを与えれば、上の問題は問題なくインスタンスへとコンパイルできます：
+この例では、 $N$, $M$ は添え字集合 $0, \ldots, n - 1$ の部分集合を表す一次元配列であり、データを与えるまで重複しているかどうかはわかりません。たとえば、次のようなインスタンスデータを与えれば、上の問題は問題なくインスタンスへとコンパイルできます：
 
 ```{code-cell} ipython3
-instance_ok = problem.eval({"N": [0, 2, 4], "M": [1, 3, 5]})
+instance_ok = problem.eval({"n": 6, "N": [0, 2, 4], "M": [1, 3, 5]})
 instance_ok.constraints_df
 ```
 
@@ -312,7 +312,7 @@ instance_ok.constraints_df
 
 ```{code-cell} ipython3
 try:
-    instance_ng = problem.eval({"N": [0, 2, 4], "M": [1, 2, 5]})
+    instance_ng = problem.eval({"n": 6, "N": [0, 2, 4], "M": [1, 2, 5]})
 except jm.ModelingError as e:
     print(e)
 ```
