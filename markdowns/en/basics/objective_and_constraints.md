@@ -293,9 +293,9 @@ Condition (2) is checked **at compile time into an instance, not at model constr
 ```{code-cell} ipython3
 @jm.Problem.define("Possibly Overlapping Constraints")
 def problem(problem: jm.DecoratedProblem):
-    N = problem.Natural(ndim=1)
-    M = problem.Natural(ndim=1)
-    n = jm.max(N.max(), M.max()) + 1
+    n = problem.Natural()
+    N = problem.Natural(ndim=1, less_than=n)
+    M = problem.Natural(ndim=1, less_than=n)
     x = problem.IntegerVar(shape=n, lower_bound=0, upper_bound=10)
     problem += problem.Constraint("constr", [x[i] >= 1 for i in N])
     problem += problem.Constraint("constr", [x[i] <= 2 for i in M])
@@ -304,10 +304,10 @@ def problem(problem: jm.DecoratedProblem):
 problem
 ```
 
-In this example, $N$ and $M$ are one-dimensional index sets, and you cannot tell whether they overlap until you supply data. For instance, with the following instance data, the problem compiles into an instance without issues:
+In this example, $N$ and $M$ are one-dimensional arrays representing subsets of the indices $0, \ldots, n - 1$, and you cannot tell whether they overlap until you supply data. For instance, with the following instance data, the problem compiles into an instance without issues:
 
 ```{code-cell} ipython3
-instance_ok = problem.eval({"N": [0, 2, 4], "M": [1, 3, 5]})
+instance_ok = problem.eval({"n": 6, "N": [0, 2, 4], "M": [1, 3, 5]})
 instance_ok.constraints_df
 ```
 
@@ -317,7 +317,7 @@ On the other hand, if $N$ and $M$ overlap, a compile-time error is raised:
 
 ```{code-cell} ipython3
 try:
-    instance_ng = problem.eval({"N": [0, 2, 4], "M": [1, 2, 5]})
+    instance_ng = problem.eval({"n": 6, "N": [0, 2, 4], "M": [1, 2, 5]})
 except jm.ModelingError as e:
     print(e)
 ```
