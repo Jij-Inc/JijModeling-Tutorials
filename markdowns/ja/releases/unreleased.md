@@ -19,7 +19,7 @@ kernelspec:
 
 +++
 
-### 機能1
+### 機能 1
 
 +++
 
@@ -68,4 +68,4 @@ instance.evaluate({}).objective
 
 ## その他の変更
 
-- 変更1：
+- 変更 1：
