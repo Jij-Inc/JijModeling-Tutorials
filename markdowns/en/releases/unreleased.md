@@ -46,7 +46,8 @@ previously failed with an E-TE0014 error that didn't clearly explain the cause. 
 error[E-SE0014] The variable `_` appears more than once in the loop target of this comprehension.
 ```
 
-Unlike plain Python, the Decorator API treats `_` as an ordinary variable name, not as a wildcard.
+Previously, the Decorator API silently merged repeated names in a loop target, such as `_`.
+Starting with this release, every name, including `_`, is treated as an ordinary variable name, and repeating one is an error.
 Every name in one loop target must therefore be distinct, including the names of positions you do not use:
 
 ```{code-cell} ipython3

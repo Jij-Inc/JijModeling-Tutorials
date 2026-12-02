@@ -46,7 +46,7 @@ def problem(problem: jm.DecoratedProblem):
 error[E-SE0014] The variable `_` appears more than once in the loop target of this comprehension.
 ```
 
-通常の Python とは異なり、Decorator API では `_` はワイルドカードではなく通常の変数名として扱われます。
+以前の Decorator API では、`_` のようにループ変数の中で繰り返された名前は暗黙のうちに一つにまとめられていましたが、本リリースからは `_` も含めてすべて通常の変数名として扱われ、同じ名前の繰り返しはエラーになります。
 そのため、一つのループ変数の中では、使わない位置も含めてすべて異なる名前を付けてください：
 
 ```{code-cell} ipython3
