@@ -140,6 +140,8 @@ jm.is_same(deserialized, problem)
 
 Starting with this release, both comparisons return `True`.
 A mathematical model with a decision variable whose shape is given as a single expression, such as `(y + 1).shape()`, was also judged to be different from the original after deserialization; starting with this release, it is judged to be the same.
+The same holds for a mathematical model with a scalar placeholder declared with `shape=()`.
+Note that `shape_spec` of a placeholder declared in this way now returns `None` instead of `()`.
 
 In addition, although `jm.is_same` is documented not to compare `description`, it returned `False` when mathematical models or constraints differed only in their `description`, or when mathematical models differed only in the `description` of a category label they contain; these issues have been fixed as well.
 
