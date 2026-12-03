@@ -65,6 +65,48 @@ instance.evaluate({}).objective
 
 一つの内包表記の別々の `for` 節で同じ名前を使うことは、これまでどおり可能です。
 
++++
+
+### バグ修正 2：自然数どうしの引き算の結果を整数として扱うように修正
+
+自然数どうしの引き算は、結果が負になりうるにもかかわらず、これまで自然数として扱われていました。本リリースからは整数として扱われます。
+
+たとえば、自然数のプレースホルダー `N` と `M` に対する `N - M` の型は、これまでは `natural` でしたが、本リリースからは `int` になります：
+
+```{code-cell} ipython3
+problem = jm.Problem("problem")
+N = problem.Natural("N")
+M = problem.Natural("M")
+problem.infer(N - M)
+```
+
+`x[N - 1]` のような添字、`shape=(N - 1,)` のような配列のシェイプ、`for i in N - 1` のような反復には、これまでどおり自然数どうしの引き算を使えます：
+
+```{code-cell} ipython3
+@jm.Problem.define("problem")
+def problem(problem: jm.DecoratedProblem):
+    N = problem.Natural("N")
+    x = problem.BinaryVar("x", shape=(N,))
+    y = problem.BinaryVar("y", shape=(N - 1,))
+    problem += jm.sum(y[i] * (x[i + 1] - x[i]) for i in N - 1) + x[N - 1]
+
+
+problem.eval({"N": 3}).objective
+```
+
+これらの位置で引き算の結果が負になった場合は、インスタンスデータを与えて評価する時点で型エラー（{external+api_reference:doc}`E-TE0500 <error_codes/error/E-TE0500>`）になります。
+以前のリリースでは、配列のシェイプが負になると、JijModeling のバグとして報告を促す内部エラーになっていました。たとえば、`shape=(N - M,)` の決定変数を持つモデルを `{"N": 1, "M": 3}` で評価すると、これまでは次のエラーになっていました：
+
+```text
+error[E-TE0022] Internal error: Must be natural, but got Function(Constant(Integer(-2))).
+```
+
+本リリースからは次のエラーになります：
+
+```text
+error[E-TE0500] Could not convert value from negative integer -2 to usize
+```
+
 
 ## その他の変更
 

@@ -66,6 +66,48 @@ instance.evaluate({}).objective
 
 Using the same name in separate `for` clauses of one comprehension is still allowed.
 
++++
+
+### Bugfix 2: A difference of natural numbers is now an integer
+
+A difference of two natural numbers was treated as a natural number, although it can be negative. Starting with this release, it is treated as an integer.
+
+For example, for natural-number placeholders `N` and `M`, the type of `N - M` was `natural` and is now `int`:
+
+```{code-cell} ipython3
+problem = jm.Problem("problem")
+N = problem.Natural("N")
+M = problem.Natural("M")
+problem.infer(N - M)
+```
+
+You can still use a difference of natural numbers as a subscript such as `x[N - 1]`, in an array shape such as `shape=(N - 1,)`, and as a number to iterate over such as `for i in N - 1`:
+
+```{code-cell} ipython3
+@jm.Problem.define("problem")
+def problem(problem: jm.DecoratedProblem):
+    N = problem.Natural("N")
+    x = problem.BinaryVar("x", shape=(N,))
+    y = problem.BinaryVar("y", shape=(N - 1,))
+    problem += jm.sum(y[i] * (x[i + 1] - x[i]) for i in N - 1) + x[N - 1]
+
+
+problem.eval({"N": 3}).objective
+```
+
+When the difference turns out negative in one of these positions, evaluating the model with instance data raises a type error ({external+api_reference:doc}`E-TE0500 <error_codes/error/E-TE0500>`).
+In earlier releases, a negative array shape raised an internal error that asked you to report a bug in JijModeling. For example, evaluating a model with a decision variable of `shape=(N - M,)` with `{"N": 1, "M": 3}` used to raise:
+
+```text
+error[E-TE0022] Internal error: Must be natural, but got Function(Constant(Integer(-2))).
+```
+
+Starting with this release, it raises:
+
+```text
+error[E-TE0500] Could not convert value from negative integer -2 to usize
+```
+
 
 ## Other Changes
 
