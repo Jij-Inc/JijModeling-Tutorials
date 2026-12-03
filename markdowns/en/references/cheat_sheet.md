@@ -85,7 +85,7 @@ problem
 problem = jm.Problem("SumAlongSet")
 N = problem.Natural("N")
 x = problem.BinaryVar("x", shape=(N,))
-C = problem.Natural("C", ndim=1)
+C = problem.Natural("C", ndim=1, less_than=N)
 problem += jm.sum(jm.map(lambda i: x[i], C))
 
 problem
@@ -98,7 +98,7 @@ problem
 def problem(problem: jm.DecoratedProblem):
     N = problem.Natural()
     x = problem.BinaryVar(shape=(N,))
-    C = problem.Natural(ndim=1)
+    C = problem.Natural(ndim=1, less_than=N)
     problem += jm.sum(x[i] for i in C)
 
 problem
@@ -205,7 +205,7 @@ problem
 problem = jm.Problem("DependentSum")
 N = problem.Natural("N")
 x = problem.BinaryVar("x", shape=(N,))
-a = problem.Natural("a", ndim=1)
+a = problem.Natural("a", ndim=1, less_than=N + 1)
 M = problem.NamedExpr("M", a.len_at(0))
 problem += jm.sum(jm.flat_map(lambda i: a[i].map(lambda j: x[j]), M))
 
@@ -219,7 +219,7 @@ problem
 def problem(problem: jm.DecoratedProblem):
     N = problem.Natural()
     x = problem.BinaryVar(shape=(N,))
-    a = problem.Natural(ndim=1)
+    a = problem.Natural(ndim=1, less_than=N + 1)
     M = problem.NamedExpr(a.len_at(0))
     problem += jm.sum(x[j] for i in M for j in a[i])
 
@@ -324,7 +324,7 @@ problem
 ```{code-cell} ipython3
 problem = jm.Problem("KHotOverSet")
 N = problem.Natural("N")
-C = problem.Natural("C", jagged=True, ndim=2)
+C = problem.Natural("C", jagged=True, ndim=2, less_than=N)
 M = problem.NamedExpr("M", C.len_at(0))
 K = problem.Natural("K", shape=(M,))
 x = problem.BinaryVar("x", shape=(N,))
@@ -341,7 +341,7 @@ problem
 @jm.Problem.define("KHotOverSet")
 def problem(problem: jm.DecoratedProblem):
     N = problem.Natural()
-    C = problem.Natural(jagged=True, ndim=2)
+    C = problem.Natural(jagged=True, ndim=2, less_than=N)
     M = problem.NamedExpr(C.len_at(0))
     K = problem.Natural(shape=(M,))
     x = problem.BinaryVar(shape=(N,))
