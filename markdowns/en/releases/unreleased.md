@@ -27,7 +27,46 @@ kernelspec:
 
 +++
 
-### Bugfix 1: Fix lambda parameters and temporary variables of `for` clauses clashing with other variables
+### Bugfix 1: Clear error for a name repeated in a comprehension loop target
+
+Fixed an issue where, in the Decorator API, a comprehension whose tuple loop target uses the same name more than once, as in `for _, j, _ in ...`, failed with a type error unrelated to the cause.
+
+For example, the following definition:
+
+```python
+@jm.Problem.define("problem")
+def problem(problem: jm.DecoratedProblem):
+    tasks = problem.Placeholder(dtype=int, ndim=3, jagged=True)
+    problem += jm.max(j for _, j, _ in tasks.indices())
+```
+
+previously failed with an E-TE0014 error that didn't clearly explain the cause. Starting with this release, the definition is rejected with a syntax error ({external+api_reference:doc}`E-SE0014 <error_codes/error/E-SE0014>`) that names the repeated variable and points at its second occurrence:
+
+```text
+error[E-SE0014] The variable `_` appears more than once in the loop target of this comprehension.
+```
+
+Previously, the Decorator API silently merged repeated names in a loop target, such as `_`.
+Starting with this release, every name, including `_`, is treated as an ordinary variable name, and repeating one is an error.
+Every name in one loop target must therefore be distinct, including the names of positions you do not use:
+
+```{code-cell} ipython3
+import jijmodeling as jm
+
+
+@jm.Problem.define("problem")
+def problem(problem: jm.DecoratedProblem):
+    tasks = problem.Placeholder(dtype=int, ndim=3, jagged=True)
+    problem += jm.max(j for _1, j, _2 in tasks.indices())
+
+
+instance = problem.eval({"tasks": [[[0], [1]]]})
+instance.evaluate({}).objective
+```
+
+Using the same name in separate `for` clauses of one comprehension is still allowed.
+
+### Bugfix 2: Fix lambda parameters and temporary variables of `for` clauses clashing with other variables
 
 Fixed an issue where lambda parameters and the temporary variables of `for` clauses in comprehensions clashed with already-defined decision variables, category labels, and so on, because the display names of variables were not handled well enough in $\LaTeX$ output and elsewhere.
 This issue appeared when, for example, a category label and an index had the same name, or when a model saved with Protobuf was deserialized: the model itself worked correctly, but it was displayed incorrectly in $\LaTeX$ output and in error output.
@@ -61,7 +100,7 @@ deserialized.objective
 
 Note that Protobuf data serialized by earlier releases does not contain the names of temporary variables, so such a variable is displayed as, for example, $x1$ instead of $i$.
 
-### Bugfix 2: Fix `jm.is_same` sometimes judging mathematical models with the same contents to be different
+### Bugfix 3: Fix `jm.is_same` sometimes judging mathematical models with the same contents to be different
 
 Fixed an issue where comparing two essentially identical mathematical models by `jm.is_same` could return `False`, depending on how their objective functions were set.
 

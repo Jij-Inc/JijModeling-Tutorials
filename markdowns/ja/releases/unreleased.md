@@ -27,7 +27,45 @@ kernelspec:
 
 +++
 
-### バグ修正 1：ラムダ式の引数や `for` 節の一時変数が他の変数と衝突する問題の修正
+### バグ修正 1：内包表記のループ変数で同じ名前を繰り返した場合のエラーの改善
+
+Decorator API で、`for _, j, _ in ...` のように内包表記のタプル形式のループ変数で同じ名前を複数回使うと、原因と関係のない型エラーで失敗していた問題を修正しました。
+
+たとえば、以下の定義は：
+
+```python
+@jm.Problem.define("problem")
+def problem(problem: jm.DecoratedProblem):
+    tasks = problem.Placeholder(dtype=int, ndim=3, jagged=True)
+    problem += jm.max(j for _, j, _ in tasks.indices())
+```
+
+これまで原因が分かりにくい E-TE0014 エラーで失敗していました。本リリースからは、繰り返された変数名を示し、その 2 回目の出現箇所を指す構文エラー（{external+api_reference:doc}`E-SE0014 <error_codes/error/E-SE0014>`）で定義が拒否されます：
+
+```text
+error[E-SE0014] The variable `_` appears more than once in the loop target of this comprehension.
+```
+
+以前の Decorator API では、`_` のようにループ変数の中で繰り返された名前は暗黙のうちに一つにまとめられていましたが、本リリースからは `_` も含めてすべて通常の変数名として扱われ、同じ名前の繰り返しはエラーになります。
+そのため、一つのループ変数の中では、使わない位置も含めてすべて異なる名前を付けてください：
+
+```{code-cell} ipython3
+import jijmodeling as jm
+
+
+@jm.Problem.define("problem")
+def problem(problem: jm.DecoratedProblem):
+    tasks = problem.Placeholder(dtype=int, ndim=3, jagged=True)
+    problem += jm.max(j for _1, j, _2 in tasks.indices())
+
+
+instance = problem.eval({"tasks": [[[0], [1]]]})
+instance.evaluate({}).objective
+```
+
+一つの内包表記の別々の `for` 節で同じ名前を使うことは、これまでどおり可能です。
+
+### バグ修正 2：ラムダ式の引数や `for` 節の一時変数が他の変数と衝突する問題の修正
 
 $\LaTeX$出力時等の変数の表示名の扱いが不十分だったために、ラムダ式の引数や内包表記の `for` 節の一時変数が定義済の決定変数・カテゴリーラベルなどと衝突してしまう問題を修正しました。
 この不具合は、カテゴリーラベルと添え字が同じ名前であったり、Protobuf で保存されたモデルをデシリアライズした場合、モデル自体は正しく動作しますが $\LaTeX$ 出力やエラー出力での表示がおかしくなる問題として発現していました。
@@ -61,7 +99,7 @@ deserialized.objective
 
 なお、以前のリリースでシリアライズした Protobuf では、一時変数の名前が保存されていないため、表示上は$i$ではなく$x1$などとなります。
 
-### バグ修正 2：内容が同じ数理モデルどうしを `jm.is_same` が異なると判定することがある問題の修正
+### バグ修正 3：内容が同じ数理モデルどうしを `jm.is_same` が異なると判定することがある問題の修正
 
 本質的に同一な二つの数理モデルを `jm.is_same` で比較した際、目的関数の設定方法によっては `False` が返ることがある問題を修正しました。
 
