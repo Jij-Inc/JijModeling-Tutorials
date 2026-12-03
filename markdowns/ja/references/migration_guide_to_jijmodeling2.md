@@ -542,7 +542,7 @@ objective = jm.sum(i, x[i])
 @jm.Problem.define("SumAlongSet", sense=jm.ProblemSense.MINIMIZE)
 def problem(problem: jm.DecoratedProblem):
     N = problem.Length()
-    C = problem.Natural(shape=(N,))  # 添え字集合のdtypeを明示
+    C = problem.Natural(ndim=1, less_than=N)
     x = problem.BinaryVar(shape=(N,))
     
     # インデックスセット上の合計。
@@ -603,7 +603,7 @@ problem
 def problem2(problem: jm.DecoratedProblem):
     V = problem.Placeholder(dtype=np.uint)
     N = problem.Length()
-    E = problem.Placeholder(dtype=jm.DataType.NATURAL, shape=(N, 2))
+    E = problem.Natural(shape=(N, 2), less_than=V)
     x = problem.BinaryVar(shape=(V,))
     
     # 2Dエッジ表現のための.rows()の使用。
@@ -812,7 +812,7 @@ problem = jm.Problem("KHotOverSet", sense=jm.ProblemSense.MINIMIZE)
 @problem.update
 def _(problem: jm.DecoratedProblem):
     N = problem.Length()
-    C = problem.Natural(jagged=True, ndim=2)
+    C = problem.Natural(jagged=True, ndim=2, less_than=N)
     M = problem.NamedExpr(C.len_at(0))
     K = problem.Placeholder(dtype=jm.DataType.NATURAL, shape=(M,))
     x = problem.BinaryVar(shape=(N,))
