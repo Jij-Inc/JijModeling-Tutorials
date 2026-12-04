@@ -144,6 +144,27 @@ jm.is_same(deserialized, problem)
 
 また、`jm.is_same` は `description` を比較しないとドキュメントに記載されていますが、数理モデルや制約条件の `description` だけが異なる場合や、数理モデルに含まれるカテゴリーラベルの `description` だけが異なる場合に、`False` が返っており、こうした問題も併せて修正されています。
 
+### バグ修正 4：`shape` を一つの式で指定したプレースホルダーの `ndim` が常に 1 になる問題の修正
+
+`problem.Float` などでプレースホルダーを宣言する際、シェイプ全体を表す一つの式を `shape` に渡すと、式が表すシェイプの次元数によらず `ndim` が常に `1` になっていた問題を修正しました。
+
+たとえば、以下のコードでは `A` が 2 次元のため `(A + 1).shape()` は 2 次元のシェイプを表します。
+これまでは `B.ndim` が `1` を返していましたが、本リリースからは `2`（一般には、式が表すシェイプの次元数）を返します：
+
+```{code-cell} ipython3
+import jijmodeling as jm
+
+problem = jm.Problem("problem")
+A = problem.Float("A", ndim=2)
+B = problem.Float("B", shape=(A + 1).shape())
+B.ndim
+```
+
+また、数理モデルを表示したときのプレースホルダーの一覧でも、`B` はこれまで添え字が 1 つの $B_{i}$、説明は "a 1-dim array of placeholders" と表示されていましたが、本リリースからは添え字が 2 つの $B_{i,j}$、説明は "a 2-dim array of placeholders" になります。
+
+`shape` と同時に `ndim` を指定した場合も、これまでは `1` を基準に照合されていたため、`problem.Float("C", ndim=1, shape=(A + 1).shape())` が受理され、`ndim=2` は `ModelingError`（{external+api_reference:doc}`E-MD0000 <error_codes/error/E-MD0000>`）になっていました。
+本リリースからは式が表すシェイプの次元数と照合されるようになり、`ndim=2` が受理され、`ndim=1` は `ModelingError`（E-MD0000）になります。
+
 ## その他の変更
 
 - 変更 1：

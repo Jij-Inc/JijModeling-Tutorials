@@ -145,6 +145,27 @@ Note that `shape_spec` of a placeholder declared in this way now returns `None` 
 
 In addition, although `jm.is_same` is documented not to compare `description`, it returned `False` when mathematical models or constraints differed only in their `description`, or when mathematical models differed only in the `description` of a category label they contain; these issues have been fixed as well.
 
+### Bugfix 4: Fix `ndim` always being 1 for a placeholder whose `shape` is given as a single expression
+
+Fixed an issue where declaring a placeholder (such as with `problem.Float`) by passing a single expression representing the entire shape to `shape` always resulted in `ndim` being `1`, regardless of the number of dimensions of the shape represented by the expression.
+
+For example, in the following code, `A` is 2-dimensional, so `(A + 1).shape()` represents a 2-dimensional shape.
+Previously, `B.ndim` returned `1`; starting with this release, it returns `2` (in general, the number of dimensions of the shape represented by the expression):
+
+```{code-cell} ipython3
+import jijmodeling as jm
+
+problem = jm.Problem("problem")
+A = problem.Float("A", ndim=2)
+B = problem.Float("B", shape=(A + 1).shape())
+B.ndim
+```
+
+In addition, in the list of placeholders shown when displaying the mathematical model, `B` was previously displayed with one index as $B_{i}$ and described as "a 1-dim array of placeholders"; starting with this release, it is displayed with two indices as $B_{i,j}$ and described as "a 2-dim array of placeholders".
+
+When `ndim` is specified together with `shape`, `ndim` was also previously checked against `1`, so `problem.Float("C", ndim=1, shape=(A + 1).shape())` was accepted while `ndim=2` raised `ModelingError` ({external+api_reference:doc}`E-MD0000 <error_codes/error/E-MD0000>`).
+Starting with this release, it is checked against the number of dimensions of the shape represented by the expression, so `ndim=2` is accepted and `ndim=1` raises `ModelingError` (E-MD0000).
+
 ## Other Changes
 
 - Change 1
