@@ -158,5 +158,5 @@ solution.decision_variables_df()[["name", "subscripts", "value"]]
 ```
 
 :::{hint}
-`OMMXPySCIPOptAdapter.solve` returns an `ommx.Solution` object. For more information, see [here](https://jij-inc-ommx.readthedocs-hosted.com/en/latest/book/evaluate_and_interpret.html).
+`OMMXPySCIPOptAdapter.solve` returns an `ommx.Solution` object.
 :::

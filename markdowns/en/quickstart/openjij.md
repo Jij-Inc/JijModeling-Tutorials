@@ -186,5 +186,5 @@ Therefore, filtering elements using `pandas.DataFrame` as shown above is necessa
 +++
 
 :::{hint}
-The return value of `OMMXOpenJijSAAdapter.solve_without_preparation` is an `ommx.Solution` object. For more details, please refer to [here](https://jij-inc-ommx.readthedocs-hosted.com/en/latest/book/evaluate_and_interpret.html).
+The return value of `OMMXOpenJijSAAdapter.solve_without_preparation` is an `ommx.Solution` object.
 :::

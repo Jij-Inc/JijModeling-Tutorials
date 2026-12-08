@@ -158,5 +158,5 @@ solution.decision_variables_df()[["name", "subscripts", "value"]]
 ```
 
 :::{hint}
-`OMMXPySCIPOptAdapter.solve` の返却値は {py:class}`ommx.Solution` オブジェクトです。詳しくは {external+ommx_doc:doc}`book/evaluate_and_interpret` を参照してください。
+`OMMXPySCIPOptAdapter.solve` の返却値は {py:class}`ommx.Solution` オブジェクトです。
 :::

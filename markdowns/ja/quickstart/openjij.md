@@ -186,5 +186,5 @@ df[df["name"] == "x"][["name", "subscripts", "value"]]
 +++
 
 :::{hint}
-`OMMXOpenJijSAAdapter.solve_without_preparation` の返却値は {py:class}`ommx.Solution` オブジェクトです。詳しくは {external+ommx_doc:doc}`book/evaluate_and_interpret` を参照してください。
+`OMMXOpenJijSAAdapter.solve_without_preparation` の返却値は {py:class}`ommx.Solution` オブジェクトです。
 :::
