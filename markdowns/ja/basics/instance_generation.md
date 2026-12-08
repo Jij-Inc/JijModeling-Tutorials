@@ -119,6 +119,13 @@ for kind in [
 ID 列をはじめ表の列構成は種類ごとに異なるため、制約は 1 つの表にはまとまらず、上のセルでは 4 種類すべての表を順に表示しています。
 この例のインスタンスには通常の制約（`weight`）が 1 個だけ含まれており、残り 3 種類の表はいずれも空です。
 
+:::{tip}
+OMMX のインスタンスから制約を取り出す方法は 2 つあり、用途に応じて次のように使い分けます。
+
+- 制約を `pandas.DataFrame` で取得し、Jupyter Notebook 上で表として表示したい場合は、{py:meth}`constraints_df <ommx.Instance.constraints_df>` を使います。
+- そうでない場合は、{py:attr}`constraints <ommx.Instance.constraints>` プロパティを使うと、`kind` を指定せずにすべての種類の制約を辞書のような {py:class}`ommx.ConstraintCollection` として取得できます。
+:::
+
 ```{code-cell} ipython3
 instance1.decision_variables_df()
 ```

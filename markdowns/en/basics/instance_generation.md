@@ -121,6 +121,13 @@ The {py:meth}`ommx.Instance.constraints_df` method takes a required keyword argu
 Because the table columns, including the ID column, differ by kind, the constraints are not combined into a single table; instead, the cell above displays the table for each of the four kinds in turn.
 This example instance contains only one ordinary constraint (`weight`), and the tables for the other three kinds are all empty.
 
+:::{tip}
+There are two ways to retrieve constraints from an OMMX instance, depending on your use case:
+
+- To retrieve constraints as a `pandas.DataFrame` and display them as a table in a Jupyter Notebook, use {py:meth}`constraints_df <ommx.Instance.constraints_df>`.
+- Otherwise, use the {py:attr}`constraints <ommx.Instance.constraints>` property to retrieve all kinds of constraints as a dictionary-like {py:class}`ommx.ConstraintCollection` without specifying `kind`.
+:::
+
 ```{code-cell} ipython3
 instance1.decision_variables_df()
 ```
