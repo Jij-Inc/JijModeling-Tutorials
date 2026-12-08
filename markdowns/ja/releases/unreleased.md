@@ -54,7 +54,42 @@ $\LaTeX$ 表示では、条件付き制約は $\implies$ を用いて表示さ�
 #### バイナリ決定変数による条件（Indicator 制約）
 
 `when` / `unless` には、単一のバイナリ決定変数 `b`（スカラー、添字で 1 要素を取り出した `y[i]`、またはそれらを参照する `NamedExpr`）、あるいは `b == 1` / `b == 0` のような等値比較（左右の入れ替えや、評価時に `0` または `1` になるプレースホルダーとの比較 `b == trig` も可）を指定できます。
-`when=b` は $b = 1$ のとき、`unless=b` は $b = 0$ のときに制約を課す一方向の含意となり、Big-M 法を手書きすることなくモデルを記述できます。
+`when=b` は $b = 1$ のとき、`unless=b` は $b = 0$ のときに制約を課す一方向の含意を表します。
+
+たとえば、$b = 1$ のときだけ $x \le \text{cap}$ を課したい場合、これまでは十分大きな定数 `M` を用意して Big-M 法で次のように記述する必要がありました。
+
+```python
+import jijmodeling as jm
+
+problem_big_m = jm.Problem("big-m")
+cap = problem_big_m.Float("cap")
+M = problem_big_m.Float("M")
+x = problem_big_m.ContinuousVar("x", lower_bound=0.0, upper_bound=100.0)
+b = problem_big_m.BinaryVar("b")
+
+problem_big_m += problem_big_m.Constraint("capacity", x <= cap + M * (1 - b))
+```
+
+本リリースからは、Big-M 記法を書かずに `when=` / `unless=` で条件付き制約を直接記述できます。
+以下は、スカラーのバイナリ変数 `b` に対する `when=b`・`unless=b` および `b == 1`・`b == 0` の指定例です。
+
+```{code-cell} ipython3
+import jijmodeling as jm
+
+problem_scalar = jm.Problem("scalar-conditional")
+cap = problem_scalar.Float("cap")
+x = problem_scalar.ContinuousVar("x", lower_bound=0.0, upper_bound=100.0)
+b = problem_scalar.BinaryVar("b")
+
+problem_scalar += problem_scalar.Constraint("capacity", x <= cap, when=b)
+problem_scalar += problem_scalar.Constraint("min_output", x >= 10, when=(b == 1))
+problem_scalar += problem_scalar.Constraint("standby_max", x <= 2, unless=b)
+problem_scalar += problem_scalar.Constraint("standby_min", x >= 1, when=(b == 0))
+
+problem_scalar
+```
+
+制約族に対して要素ごとの条件を指定する場合は、次のように `lambda` で添字を受け取ります。
 
 ```{code-cell} ipython3
 import jijmodeling as jm

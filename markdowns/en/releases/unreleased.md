@@ -54,7 +54,42 @@ Any other expression (for example, one involving several decision variables, or 
 #### Binary decision variable conditions (indicator constraints)
 
 You can pass a single binary decision variable `b` (a scalar, a single indexed element such as `y[i]`, or a `NamedExpr` referencing one) or an equality comparison such as `b == 1` or `b == 0` (the sides may be swapped, and the compared value may be a placeholder that evaluates to `0` or `1`, as in `b == trig`) to `when` / `unless`.
-`when=b` enforces the constraint when $b = 1$, and `unless=b` enforces it when $b = 0$. This is a one-way implication, allowing you to formulate conditional constraints directly without writing a Big-M formulation by hand.
+`when=b` enforces the constraint when $b = 1$, and `unless=b` enforces it when $b = 0$, forming a one-way implication.
+
+For example, to enforce $x \le \text{cap}$ only when $b = 1$, you previously had to introduce a sufficiently large constant `M` and write a Big-M formulation such as the following:
+
+```python
+import jijmodeling as jm
+
+problem_big_m = jm.Problem("big-m")
+cap = problem_big_m.Float("cap")
+M = problem_big_m.Float("M")
+x = problem_big_m.ContinuousVar("x", lower_bound=0.0, upper_bound=100.0)
+b = problem_big_m.BinaryVar("b")
+
+problem_big_m += problem_big_m.Constraint("capacity", x <= cap + M * (1 - b))
+```
+
+Starting with this release, you can write conditional constraints directly with `when=` / `unless=` instead of writing a Big-M formulation.
+The following example uses a scalar binary variable `b` with `when=b`, `unless=b`, `b == 1`, and `b == 0`:
+
+```{code-cell} ipython3
+import jijmodeling as jm
+
+problem_scalar = jm.Problem("scalar-conditional")
+cap = problem_scalar.Float("cap")
+x = problem_scalar.ContinuousVar("x", lower_bound=0.0, upper_bound=100.0)
+b = problem_scalar.BinaryVar("b")
+
+problem_scalar += problem_scalar.Constraint("capacity", x <= cap, when=b)
+problem_scalar += problem_scalar.Constraint("min_output", x >= 10, when=(b == 1))
+problem_scalar += problem_scalar.Constraint("standby_max", x <= 2, unless=b)
+problem_scalar += problem_scalar.Constraint("standby_min", x >= 1, when=(b == 0))
+
+problem_scalar
+```
+
+For a constraint family, pass a `lambda` taking the index to specify per-element conditions:
 
 ```{code-cell} ipython3
 import jijmodeling as jm
