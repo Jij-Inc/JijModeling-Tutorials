@@ -112,7 +112,7 @@ for kind in instance1.active_constraint_kinds:
 ```
 
 The {py:meth}`ommx.Instance.constraints_df` method takes a required keyword argument `kind` ({py:class}`ommx.ConstraintKind`) to select the kind of constraints to list.
-`ConstraintKind.Regular` selects ordinary equality and inequality constraints; the other kinds are the special constraints `ConstraintKind.OneHot`, `ConstraintKind.Sos1`, and `ConstraintKind.Indicator`.
+`ConstraintKind.Regular` represents ordinary equality and inequality constraints, and there are also special constraints such as `ConstraintKind.OneHot` and `ConstraintKind.Sos1` (see the {py:class}`OMMX API Reference <ommx.ConstraintKind>` for the available kinds).
 Because the table columns, including the ID column, differ by kind, the constraints are not combined into a single table; instead, the cell above gets the kinds with active constraints from {py:attr}`active_constraint_kinds <ommx.Instance.active_constraint_kinds>` and displays the table for each kind.
 
 :::{tip}

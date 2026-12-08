@@ -110,7 +110,7 @@ for kind in instance1.active_constraint_kinds:
 ```
 
 {py:meth}`ommx.Instance.constraints_df` メソッドでは、一覧表示する制約の種類を必須のキーワード引数 `kind`（{py:class}`ommx.ConstraintKind`）で指定します。
-`ConstraintKind.Regular` は通常の等式・不等式制約を表し、ほかに特殊な制約として `ConstraintKind.OneHot`、`ConstraintKind.Sos1`、`ConstraintKind.Indicator` があります。
+`ConstraintKind.Regular` は通常の等式・不等式制約を表し、ほかに特殊制約として `ConstraintKind.OneHot` や `ConstraintKind.Sos1` などがあります（具体的な種類は {py:class}`OMMX の API Reference <ommx.ConstraintKind>` を参照してください）。
 ID 列をはじめ表の列構成は種類ごとに異なるため、制約は 1 つの表にはまとまらず、上のセルでは {py:attr}`active_constraint_kinds <ommx.Instance.active_constraint_kinds>` から有効な制約がある種類を取得し、それぞれの表を表示しています。
 
 :::{tip}
