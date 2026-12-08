@@ -133,7 +133,7 @@ instance = knapsack_problem.eval(instance_data)
 ```
 
 :::{hint}
-{py:meth}`Problem.eval <jijmodeling.Problem.eval>` の返却値は {py:class}`ommx.Instance` オブジェクトです。詳しくは{doc}`../basics/instance_generation` や {external+ommx_doc:doc}`book/transform_and_solve` を参照してください。
+{py:meth}`Problem.eval <jijmodeling.Problem.eval>` の返却値は {py:class}`ommx.Instance` オブジェクトです。詳しくは{doc}`../basics/instance_generation` を参照してください。
 :::
 
 +++
