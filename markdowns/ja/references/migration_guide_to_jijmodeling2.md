@@ -158,7 +158,14 @@ dist = np.sqrt((XX- XX_T)**2 + (YY-YY_T)**2)
 instance_data = {"N": num_cities, "d": dist}
 
 instance = tsp_problem.eval(instance_data)
-instance.constraints_df(kind=ConstraintKind.Regular)
+for kind in [
+    ConstraintKind.Regular,
+    ConstraintKind.OneHot,
+    ConstraintKind.Sos1,
+    ConstraintKind.Indicator,
+]:
+    print(repr(kind))
+    display(instance.constraints_df(kind=kind))
 ```
 
 ```{code-cell} ipython3

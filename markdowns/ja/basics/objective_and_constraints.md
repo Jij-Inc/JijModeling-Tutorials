@@ -305,7 +305,14 @@ problem
 from ommx import ConstraintKind
 
 instance_ok = problem.eval({"N": [0, 2, 4], "M": [1, 3, 5]})
-instance_ok.constraints_df(kind=ConstraintKind.Regular)
+for kind in [
+    ConstraintKind.Regular,
+    ConstraintKind.OneHot,
+    ConstraintKind.Sos1,
+    ConstraintKind.Indicator,
+]:
+    print(repr(kind))
+    display(instance_ok.constraints_df(kind=kind))
 ```
 
 +++ {"vscode": {"languageId": "bat"}}
