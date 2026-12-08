@@ -104,11 +104,20 @@ instance_data = {"N": N_data, "W": W_data, "v": v_data, "w": w_data, "s": s_data
 from ommx import ConstraintID, ConstraintKind
 
 instance1 = problem.eval(instance_data)
-instance1.constraints_df(kind=ConstraintKind.Regular)
+for kind in [
+    ConstraintKind.Regular,
+    ConstraintKind.OneHot,
+    ConstraintKind.Sos1,
+    ConstraintKind.Indicator,
+]:
+    print(repr(kind))
+    display(instance1.constraints_df(kind=kind))
 ```
 
 {py:meth}`ommx.Instance.constraints_df` メソッドでは、一覧表示する制約の種類を必須のキーワード引数 `kind`（{py:class}`ommx.ConstraintKind`）で指定します。
 `ConstraintKind.Regular` は通常の等式・不等式制約を表し、ほかに特殊な制約として `ConstraintKind.OneHot`、`ConstraintKind.Sos1`、`ConstraintKind.Indicator` があります。
+ID 列をはじめ表の列構成は種類ごとに異なるため、制約は 1 つの表にはまとまらず、上のセルでは 4 種類すべての表を順に表示しています。
+この例のインスタンスには通常の制約（`weight`）が 1 個だけ含まれており、残り 3 種類の表はいずれも空です。
 
 ```{code-cell} ipython3
 instance1.decision_variables_df()

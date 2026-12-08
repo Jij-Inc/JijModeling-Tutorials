@@ -106,11 +106,20 @@ The simplest way is to use the {py:meth}`Problem.eval() <jijmodeling.Problem.eva
 from ommx import ConstraintID, ConstraintKind
 
 instance1 = problem.eval(instance_data)
-instance1.constraints_df(kind=ConstraintKind.Regular)
+for kind in [
+    ConstraintKind.Regular,
+    ConstraintKind.OneHot,
+    ConstraintKind.Sos1,
+    ConstraintKind.Indicator,
+]:
+    print(repr(kind))
+    display(instance1.constraints_df(kind=kind))
 ```
 
 The {py:meth}`ommx.Instance.constraints_df` method takes a required keyword argument `kind` ({py:class}`ommx.ConstraintKind`) to select the kind of constraints to list.
 `ConstraintKind.Regular` selects ordinary equality and inequality constraints; the other kinds are the special constraints `ConstraintKind.OneHot`, `ConstraintKind.Sos1`, and `ConstraintKind.Indicator`.
+Because the table columns, including the ID column, differ by kind, the constraints are not combined into a single table; instead, the cell above displays the table for each of the four kinds in turn.
+This example instance contains only one ordinary constraint (`weight`), and the tables for the other three kinds are all empty.
 
 ```{code-cell} ipython3
 instance1.decision_variables_df()
