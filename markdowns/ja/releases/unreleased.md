@@ -23,7 +23,7 @@ kernelspec:
 
 JijModeling が OMMX Python SDK 3 でも動作するようになりました。OMMX Python SDK 2.9 も引き続き利用できます。
 
-制約検出で検出された one-hot 制約と SOS1 制約の出力形式は、OMMX Python SDK のバージョンによって次のように異なります。
+制約検出で検出された one-hot 制約と SOS1 制約の出力形式は、実行環境にインストールされている OMMX Python SDK のバージョンによって次のように異なります。
 
 - SDK 3：OMMX の特殊制約（one-hot 制約・SOS1 制約）として出力されます。
 - SDK 2.9：これまでどおり通常の制約のまま出力され、検出結果は `constraint_hints` に格納されます。
