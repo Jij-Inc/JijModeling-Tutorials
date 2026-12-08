@@ -180,8 +180,7 @@ df[df["name"] == "x"][["name", "subscripts", "value"]]
 
 :::{note}
 {py:meth}`prepare <ommx.Instance.prepare>` による QUBO/HUBO 形式への変換では、`instance` に決定変数が追加されたり、目的関数が変化したりします。
-この例では、変換前の `instance` にあった 6 個の決定変数 `x` と 1 個の有効な制約が、変換後の `instance` では 13 個の決定変数と有効な制約なしになり、目的関数も最大化する線形関数から最小化する二次関数に変化しています。
-追加された 7 個の決定変数（`ommx.slack` が 1 個、`ommx.log_encode` が 6 個）も `solution.decision_variables_df()` に含まれるため、上記のように `name` が `x` の行に絞り込んでいます。
+そのため、上記のような `pandas.DataFrame` による要素の絞り込みが必要になっています。
 :::
 
 +++

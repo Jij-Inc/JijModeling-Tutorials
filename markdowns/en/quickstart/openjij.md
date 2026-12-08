@@ -180,8 +180,7 @@ df[df["name"] == "x"][["name", "subscripts", "value"]]
 
 :::{note}
 Converting to QUBO/HUBO format with {py:meth}`prepare <ommx.Instance.prepare>` adds decision variables to `instance` and changes its objective function.
-In this example, the 6 decision variables named `x` and 1 active constraint in `instance` before conversion become 13 decision variables and no active constraints in `instance` after conversion, and the objective function changes from a linear function to maximize to a quadratic function to minimize.
-Because the 7 added decision variables (1 named `ommx.slack` and 6 named `ommx.log_encode`) also appear in `solution.decision_variables_df()`, we filter for rows whose `name` is `x`, as shown above.
+Therefore, filtering elements using `pandas.DataFrame` as shown above is necessary.
 :::
 
 +++
