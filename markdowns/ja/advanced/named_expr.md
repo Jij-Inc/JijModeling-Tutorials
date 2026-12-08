@@ -236,8 +236,6 @@ OMMX インスタンスに保存された式に対応する NamedFunction の ID
 インスタンスを OpenJij に渡す手順の説明については、{doc}`../quickstart/openjij` を参照してください。
 
 ```{code-cell} ipython3
-import copy
-
 from ommx import FixedPenaltyPreparation
 from ommx_openjij_adapter import OMMXOpenJijSAAdapter
 
@@ -245,11 +243,10 @@ policy = OMMXOpenJijSAAdapter.recommended_preparation_policy()
 policy.fixed_penalty = FixedPenaltyPreparation.uniform_penalty_method_with_fixed_weight(
     weight=1.6
 )
-prepared = copy.copy(instance)
-prepared.prepare(OMMXOpenJijSAAdapter.INPUT_CLASS, policy)
+instance.prepare(OMMXOpenJijSAAdapter.INPUT_CLASS, policy)
 
 solution = OMMXOpenJijSAAdapter.solve_without_preparation(
-    prepared,
+    instance,
     num_reads=100,
     num_sweeps=10,
 )

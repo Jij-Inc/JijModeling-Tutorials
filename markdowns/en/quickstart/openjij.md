@@ -143,8 +143,6 @@ The return value of {py:meth}`Problem.eval <jijmodeling.Problem.eval>` is an {py
 Now, let's solve the instance obtained in Step3 with OpenJij's simulated annealing.
 
 ```{code-cell} ipython3
-import copy
-
 from ommx import FixedPenaltyPreparation
 from ommx_openjij_adapter import OMMXOpenJijSAAdapter
 
@@ -154,13 +152,12 @@ policy.fixed_penalty = FixedPenaltyPreparation.uniform_penalty_method_with_fixed
     weight=1.6
 )
 
-# Keep the original instance and convert a copy into a form OpenJij accepts
-prepared = copy.copy(instance)
-prepared.prepare(OMMXOpenJijSAAdapter.INPUT_CLASS, policy)
+# Convert the instance into a form OpenJij accepts
+instance.prepare(OMMXOpenJijSAAdapter.INPUT_CLASS, policy)
 
 # Solve the problem via OpenJij and get the solution as ommx.Solution
 solution = OMMXOpenJijSAAdapter.solve_without_preparation(
-    prepared,
+    instance,
     num_reads=100,
     num_sweeps=10,
 )
@@ -168,7 +165,7 @@ solution = OMMXOpenJijSAAdapter.solve_without_preparation(
 
 First, {py:meth}`OMMXOpenJijSAAdapter.recommended_preparation_policy <ommx_openjij_adapter.OMMXOpenJijSAAdapter.recommended_preparation_policy>` returns the recommended {py:class}`ommx.PreparationPolicy` for converting to the QUBO/HUBO form accepted by OpenJij (`OMMXOpenJijSAAdapter.INPUT_CLASS`: binary variables, a polynomial objective to minimize, and no constraints).
 Because the recommended policy leaves the penalty weight unset and this instance has a constraint, we set a uniform weight of 1.6 on `policy.fixed_penalty` with {py:meth}`FixedPenaltyPreparation.uniform_penalty_method_with_fixed_weight <ommx.FixedPenaltyPreparation.uniform_penalty_method_with_fixed_weight>`.
-Next, because {py:meth}`prepare <ommx.Instance.prepare>` converts the instance in place into QUBO/HUBO form using the penalty method and log encoding among others, we apply it to a copy (`copy.copy(instance)`) so that `instance` itself remains unchanged.
+Next, we call {py:meth}`prepare <ommx.Instance.prepare>` to convert `instance` itself in place into QUBO/HUBO form using the penalty method and log encoding, among others.
 Then, {py:meth}`OMMXOpenJijSAAdapter.solve_without_preparation <ommx_openjij_adapter.OMMXOpenJijSAAdapter.solve_without_preparation>` runs simulated annealing on the converted instance and returns the best feasible sample as an {py:class}`ommx.Solution`.
 Also, the obtained solution can be displayed as a `pandas.DataFrame` object using the {py:meth}`decision_variables_df <ommx.Solution.decision_variables_df>` method:
 
@@ -178,8 +175,8 @@ df[df["name"] == "x"][["name", "subscripts", "value"]]
 ```
 
 :::{note}
-Converting to QUBO/HUBO format with {py:meth}`prepare <ommx.Instance.prepare>` adds decision variables and changes the objective function from the original `instance`.
-In this example, the 6 decision variables named `x` and 1 active constraint in `instance` become 13 decision variables and no active constraints in `prepared`, and the objective function changes from a linear function to maximize to a quadratic function to minimize.
+Converting to QUBO/HUBO format with {py:meth}`prepare <ommx.Instance.prepare>` adds decision variables to `instance` and changes its objective function.
+In this example, the 6 decision variables named `x` and 1 active constraint in `instance` before conversion become 13 decision variables and no active constraints in `instance` after conversion, and the objective function changes from a linear function to maximize to a quadratic function to minimize.
 Because the 7 added decision variables (1 named `ommx.slack` and 6 named `ommx.log_encode`) also appear in `solution.decision_variables_df()`, we filter for rows whose `name` is `x`, as shown above.
 :::
 

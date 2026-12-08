@@ -239,8 +239,6 @@ Now let us solve this OMMX instance with OpenJij and inspect the value of `total
 For an explanation of the steps used to pass the instance to OpenJij, see {doc}`../quickstart/openjij`.
 
 ```{code-cell} ipython3
-import copy
-
 from ommx import FixedPenaltyPreparation
 from ommx_openjij_adapter import OMMXOpenJijSAAdapter
 
@@ -248,11 +246,10 @@ policy = OMMXOpenJijSAAdapter.recommended_preparation_policy()
 policy.fixed_penalty = FixedPenaltyPreparation.uniform_penalty_method_with_fixed_weight(
     weight=1.6
 )
-prepared = copy.copy(instance)
-prepared.prepare(OMMXOpenJijSAAdapter.INPUT_CLASS, policy)
+instance.prepare(OMMXOpenJijSAAdapter.INPUT_CLASS, policy)
 
 solution = OMMXOpenJijSAAdapter.solve_without_preparation(
-    prepared,
+    instance,
     num_reads=100,
     num_sweeps=10,
 )

@@ -143,8 +143,6 @@ instance = knapsack_problem.eval(instance_data)
 では、Step3 で得られたインスタンスを OpenJij のシミュレーテッドアニーリングで解いてみましょう。
 
 ```{code-cell} ipython3
-import copy
-
 from ommx import FixedPenaltyPreparation
 from ommx_openjij_adapter import OMMXOpenJijSAAdapter
 
@@ -154,13 +152,12 @@ policy.fixed_penalty = FixedPenaltyPreparation.uniform_penalty_method_with_fixed
     weight=1.6
 )
 
-# 元のインスタンスを残したまま、コピーをOpenJijに渡せる形式へ変換する
-prepared = copy.copy(instance)
-prepared.prepare(OMMXOpenJijSAAdapter.INPUT_CLASS, policy)
+# インスタンスをOpenJijに渡せる形式へ変換する
+instance.prepare(OMMXOpenJijSAAdapter.INPUT_CLASS, policy)
 
 # OpenJijを介して問題を解き、ommx.Solutionとして解を取得
 solution = OMMXOpenJijSAAdapter.solve_without_preparation(
-    prepared,
+    instance,
     num_reads=100,
     num_sweeps=10,
 )
@@ -168,7 +165,7 @@ solution = OMMXOpenJijSAAdapter.solve_without_preparation(
 
 まず {py:meth}`OMMXOpenJijSAAdapter.recommended_preparation_policy <ommx_openjij_adapter.OMMXOpenJijSAAdapter.recommended_preparation_policy>` で、OpenJij が受け取れる QUBO/HUBO 形式（バイナリ変数・最小化する多項式の目的関数・制約なし、`OMMXOpenJijSAAdapter.INPUT_CLASS`）へ変換するための推奨 {py:class}`ommx.PreparationPolicy` を取得します。
 推奨ポリシーではペナルティ法の重みが未設定のため、制約を持つこのインスタンスでは `policy.fixed_penalty` に {py:meth}`FixedPenaltyPreparation.uniform_penalty_method_with_fixed_weight <ommx.FixedPenaltyPreparation.uniform_penalty_method_with_fixed_weight>` で一律 1.6 の重みを指定しています。
-次に、元の `instance` を変更せずに残すため `copy.copy(instance)` でコピーを作り、{py:meth}`prepare <ommx.Instance.prepare>` によってペナルティ法やログエンコーディングなどでコピーを直接 QUBO/HUBO 形式へ変換します。
+次に、{py:meth}`prepare <ommx.Instance.prepare>` を呼び出し、ペナルティ法やログエンコーディングなどで `instance` 自体をその場で QUBO/HUBO 形式へ変換します。
 最後に {py:meth}`OMMXOpenJijSAAdapter.solve_without_preparation <ommx_openjij_adapter.OMMXOpenJijSAAdapter.solve_without_preparation>` で変換済みのインスタンスに対してシミュレーテッドアニーリングを実行し、最良の実行可能解を {py:class}`ommx.Solution` として取得します。
 また、得られた解は {py:meth}`decision_variables_df <ommx.Solution.decision_variables_df>` メソッドを使うことで `pandas.DataFrame` オブジェクトとして確認することができます:
 
@@ -178,8 +175,8 @@ df[df["name"] == "x"][["name", "subscripts", "value"]]
 ```
 
 :::{note}
-{py:meth}`prepare <ommx.Instance.prepare>` による QUBO/HUBO 形式への変換では、元の `instance` から決定変数が追加されたり、目的関数が変化したりします。
-この例では、`instance` にあった 6 個の決定変数 `x` と 1 個の有効な制約が、`prepared` では 13 個の決定変数と有効な制約なしになり、目的関数も最大化する線形関数から最小化する二次関数に変化しています。
+{py:meth}`prepare <ommx.Instance.prepare>` による QUBO/HUBO 形式への変換では、`instance` に決定変数が追加されたり、目的関数が変化したりします。
+この例では、変換前の `instance` にあった 6 個の決定変数 `x` と 1 個の有効な制約が、変換後の `instance` では 13 個の決定変数と有効な制約なしになり、目的関数も最大化する線形関数から最小化する二次関数に変化しています。
 追加された 7 個の決定変数（`ommx.slack` が 1 個、`ommx.log_encode` が 6 個）も `solution.decision_variables_df()` に含まれるため、上記のように `name` が `x` の行に絞り込んでいます。
 :::
 
