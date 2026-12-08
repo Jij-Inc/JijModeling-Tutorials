@@ -110,4 +110,4 @@ print("removed_constraints:", instance.removed_constraints)
 
 ## Other Changes
 
-- Change 1
+- Added support for Python 3.15 and for free-threaded runtimes of Python 3.15 and later.

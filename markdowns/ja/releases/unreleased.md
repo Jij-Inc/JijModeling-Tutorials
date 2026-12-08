@@ -109,4 +109,4 @@ print("removed_constraints:", instance.removed_constraints)
 
 ## その他の変更
 
-- 変更 1：
+- Python 3.15 をサポート済バージョンに追加し、併せてフリースレッド版の Python 3.15 以降をサポートしました。
