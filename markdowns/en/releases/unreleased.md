@@ -210,4 +210,4 @@ Starting with this release, it is checked against the number of dimensions of th
 
 ## Other Changes
 
-- Change 1
+- Added support for Python 3.15 and for free-threaded runtimes of Python 3.15 and later.
