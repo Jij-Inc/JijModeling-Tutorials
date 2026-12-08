@@ -302,15 +302,8 @@ problem
 この例では、 $N$, $M$ は一次元の添え字の集合であり、データを与えるまで重複しているかどうかはわかりません。たとえば、次のようなインスタンスデータを与えれば、上の問題は問題なくインスタンスへとコンパイルできます：
 
 ```{code-cell} ipython3
-from ommx import ConstraintKind
-
 instance_ok = problem.eval({"N": [0, 2, 4], "M": [1, 3, 5]})
-for kind in [
-    ConstraintKind.Regular,
-    ConstraintKind.OneHot,
-    ConstraintKind.Sos1,
-    ConstraintKind.Indicator,
-]:
+for kind in instance_ok.active_constraint_kinds:
     print(repr(kind))
     display(instance_ok.constraints_df(kind=kind))
 ```

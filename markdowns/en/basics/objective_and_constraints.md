@@ -307,15 +307,8 @@ problem
 In this example, $N$ and $M$ are one-dimensional index sets, and you cannot tell whether they overlap until you supply data. For instance, with the following instance data, the problem compiles into an instance without issues:
 
 ```{code-cell} ipython3
-from ommx import ConstraintKind
-
 instance_ok = problem.eval({"N": [0, 2, 4], "M": [1, 3, 5]})
-for kind in [
-    ConstraintKind.Regular,
-    ConstraintKind.OneHot,
-    ConstraintKind.Sos1,
-    ConstraintKind.Indicator,
-]:
+for kind in instance_ok.active_constraint_kinds:
     print(repr(kind))
     display(instance_ok.constraints_df(kind=kind))
 ```

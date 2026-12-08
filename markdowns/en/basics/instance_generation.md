@@ -103,23 +103,17 @@ Once the model and instance data are prepared, you can compile them into an OMMX
 The simplest way is to use the {py:meth}`Problem.eval() <jijmodeling.Problem.eval>` method:
 
 ```{code-cell} ipython3
-from ommx import ConstraintID, ConstraintKind
+from ommx import ConstraintID
 
 instance1 = problem.eval(instance_data)
-for kind in [
-    ConstraintKind.Regular,
-    ConstraintKind.OneHot,
-    ConstraintKind.Sos1,
-    ConstraintKind.Indicator,
-]:
+for kind in instance1.active_constraint_kinds:
     print(repr(kind))
     display(instance1.constraints_df(kind=kind))
 ```
 
 The {py:meth}`ommx.Instance.constraints_df` method takes a required keyword argument `kind` ({py:class}`ommx.ConstraintKind`) to select the kind of constraints to list.
 `ConstraintKind.Regular` selects ordinary equality and inequality constraints; the other kinds are the special constraints `ConstraintKind.OneHot`, `ConstraintKind.Sos1`, and `ConstraintKind.Indicator`.
-Because the table columns, including the ID column, differ by kind, the constraints are not combined into a single table; instead, the cell above displays the table for each of the four kinds in turn.
-This example instance contains only one ordinary constraint (`weight`), and the tables for the other three kinds are all empty.
+Because the table columns, including the ID column, differ by kind, the constraints are not combined into a single table; instead, the cell above gets the kinds with active constraints from {py:attr}`active_constraint_kinds <ommx.Instance.active_constraint_kinds>` and displays the table for each kind.
 
 :::{tip}
 There are two ways to retrieve constraints from an OMMX instance, depending on your use case:

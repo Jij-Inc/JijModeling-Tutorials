@@ -146,7 +146,7 @@ tsp_problem
 それでは、ランダムな値を使ってインスタンスを生成してみましょう。
 
 ```{code-cell} ipython3
-from ommx import ConstraintID, ConstraintKind
+from ommx import ConstraintID
 
 num_cities = 5
 np.random.seed(42)
@@ -158,12 +158,7 @@ dist = np.sqrt((XX- XX_T)**2 + (YY-YY_T)**2)
 instance_data = {"N": num_cities, "d": dist}
 
 instance = tsp_problem.eval(instance_data)
-for kind in [
-    ConstraintKind.Regular,
-    ConstraintKind.OneHot,
-    ConstraintKind.Sos1,
-    ConstraintKind.Indicator,
-]:
+for kind in instance.active_constraint_kinds:
     print(repr(kind))
     display(instance.constraints_df(kind=kind))
 ```
