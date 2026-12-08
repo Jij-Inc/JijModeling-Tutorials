@@ -245,9 +245,7 @@ are available and can be used in the same manner.
 :::{admonition} OMMX SDK name-based extraction does not support lookup by string keys
 :class: important
 
-The {py:class}`~ommx.Solution` object provides name-based extraction methods such as
-{py:meth}`~ommx.Solution.extract_decision_variables` and
-{py:meth}`~ommx.Solution.extract_constraints`.
+The {py:class}`~ommx.Solution` object provides methods such as {py:meth}`~ommx.Solution.extract_decision_variables` and {py:meth}`~ommx.Solution.extract_constraints` to extract decision variable values and constraint violations by name.
 However, the keys of the dictionaries returned by these methods are tuples of integers rather than the
 string keys used in models with dictionaries or category labels, so the returned dictionary cannot be
 looked up using the model's string keys.
