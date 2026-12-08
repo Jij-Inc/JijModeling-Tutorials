@@ -80,8 +80,10 @@ Using the same name in separate `for` clauses of one comprehension is still allo
 
 Fixed two issues in how one-hot and similar constraints were handled when decision variables were fixed with `fixed_variables` and constraint detection was enabled.
 
+The examples below show the results on OMMX Python SDK 3; on SDK 2.9, the corresponding information is found in `instance.constraints` and `instance.removed_constraints`.
+
 First, when all variables of a one-hot constraint except one were fixed to 0, the original constraint stayed active next to the constraint that sets the remaining variable to 1, although the two had become identical.
-Starting with this release, the original constraint is moved to the removed constraints.
+Starting with this release, the original constraint is moved to the inactive constraints.
 
 ```{code-cell} ipython3
 import jijmodeling as jm
@@ -91,11 +93,11 @@ x = problem.BinaryVar("x", shape=(3,))
 problem += problem.Constraint("one-hot", x[0] + x[1] + x[2] == 1)
 
 instance = problem.eval({}, fixed_variables={"x": {0: 0, 1: 0}})
-print("constraints:", instance.constraints)
-print("removed_constraints:", instance.removed_constraints)
+print("active_constraints:", instance.active_constraints)
+print("inactive_constraints:", instance.inactive_constraints)
 ```
 
-Second, for `== 1` or `<= 1` constraints in which the same variable occurs more than once, such as `x[0] + x[0] + x[1] == 1`, a constraint that could no longer be satisfied once the variables were fixed was sometimes removed as already satisfied.
+Second, for `== 1` or `<= 1` constraints in which the same variable occurs more than once, such as `x[0] + x[0] + x[1] == 1`, a constraint that could no longer be satisfied once the variables were fixed was sometimes moved to the inactive constraints as already satisfied.
 Starting with this release, it stays active, like `x1 + 1 == 0` below.
 
 ```{code-cell} ipython3
@@ -104,8 +106,8 @@ x = problem.BinaryVar("x", shape=(2,))
 problem += problem.Constraint("constraint", x[0] + x[0] + x[1] == 1)
 
 instance = problem.eval({}, fixed_variables={"x": {0: 1}})
-print("constraints:", instance.constraints)
-print("removed_constraints:", instance.removed_constraints)
+print("active_constraints:", instance.active_constraints)
+print("inactive_constraints:", instance.inactive_constraints)
 ```
 
 ### Bugfix 3: A difference of natural numbers is now an integer

@@ -79,8 +79,10 @@ instance.evaluate({}).objective
 
 制約検出が有効な場合に、`fixed_variables` で決定変数の値を固定したときの one-hot 制約などの扱いについて、二つの問題を修正しました。
 
+以下の例は OMMX Python SDK 3 での結果を示しており、SDK 2.9 では対応する情報が `instance.constraints` と `instance.removed_constraints` に格納されます。
+
 一つ目として、one-hot 制約の変数を一つだけ残してすべて 0 に固定すると、残った変数を 1 とする制約に加えて、それと同じ内容になった元の制約も有効なまま残っていました。
-本リリースからは、元の制約は削除された制約に移されます。
+本リリースからは、元の制約は無効な制約（inactive constraint）に移されます。
 
 ```{code-cell} ipython3
 import jijmodeling as jm
@@ -90,11 +92,11 @@ x = problem.BinaryVar("x", shape=(3,))
 problem += problem.Constraint("one-hot", x[0] + x[1] + x[2] == 1)
 
 instance = problem.eval({}, fixed_variables={"x": {0: 0, 1: 0}})
-print("constraints:", instance.constraints)
-print("removed_constraints:", instance.removed_constraints)
+print("active_constraints:", instance.active_constraints)
+print("inactive_constraints:", instance.inactive_constraints)
 ```
 
-二つ目として、`x[0] + x[0] + x[1] == 1` のように同じ変数が複数回現れる `== 1` や `<= 1` の制約では、変数の固定によって満たせなくなった制約が、充足済みとして削除されることがありました。
+二つ目として、`x[0] + x[0] + x[1] == 1` のように同じ変数が複数回現れる `== 1` や `<= 1` の制約では、変数の固定によって満たせなくなった制約が、充足済みとして無効な制約に移されることがありました。
 本リリースからは、以下の `x1 + 1 == 0` のように有効な制約として残ります。
 
 ```{code-cell} ipython3
@@ -103,8 +105,8 @@ x = problem.BinaryVar("x", shape=(2,))
 problem += problem.Constraint("constraint", x[0] + x[0] + x[1] == 1)
 
 instance = problem.eval({}, fixed_variables={"x": {0: 1}})
-print("constraints:", instance.constraints)
-print("removed_constraints:", instance.removed_constraints)
+print("active_constraints:", instance.active_constraints)
+print("inactive_constraints:", instance.inactive_constraints)
 ```
 
 ### バグ修正 3：自然数どうしの引き算の結果を整数として扱うように修正
