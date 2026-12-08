@@ -119,7 +119,7 @@ OMMX のインスタンスから制約を取り出す方法は 2 つあり、用
 - 表として表示したり pandas で加工したりしたい場合は、{py:meth}`constraints_df <ommx.Instance.constraints_df>` で指定した種類の制約を `pandas.DataFrame` として取得します。
 - 制約をプログラムで処理したい場合は、{py:attr}`constraints <ommx.Instance.constraints>` プロパティを使います。`kind` を指定せずにすべての種類の制約を辞書のような {py:class}`ommx.ConstraintCollection`（キーは制約の ID、値は種類ごとに異なるクラスのオブジェクト）として取得でき、クラスで場合分けして扱えます。
 
-この使い分けは {py:class}`ommx.Solution` や {py:class}`ommx.SampleSet` でも同様です。
+この使い分けは {py:class}`ommx.Solution` や {py:class}`ommx.SampleSet` でも同様です。詳しくは OMMX の {external+ommx_doc:doc}`API リファレンス <api/index>`や{external+ommx_doc:doc}`ユーザーマニュアル <index>`をご覧ください。
 :::
 
 ```{code-cell} ipython3
