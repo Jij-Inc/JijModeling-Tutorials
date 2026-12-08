@@ -167,6 +167,10 @@ solution = OMMXOpenJijSAAdapter.solve_without_preparation(
 推奨ポリシーではペナルティ法の重みが未設定のため、制約を持つこのインスタンスでは `policy.fixed_penalty` に {py:meth}`FixedPenaltyPreparation.uniform_penalty_method_with_fixed_weight <ommx.FixedPenaltyPreparation.uniform_penalty_method_with_fixed_weight>` で一律 1.6 の重みを指定しています。
 次に、{py:meth}`prepare <ommx.Instance.prepare>` を呼び出し、ペナルティ法やログエンコーディングなどで `instance` 自体をその場で QUBO/HUBO 形式へ変換します。
 最後に {py:meth}`OMMXOpenJijSAAdapter.solve_without_preparation <ommx_openjij_adapter.OMMXOpenJijSAAdapter.solve_without_preparation>` で変換済みのインスタンスに対してシミュレーテッドアニーリングを実行し、最良の実行可能解を {py:class}`ommx.Solution` として取得します。
+:::{tip}
+{py:meth}`prepare <ommx.Instance.prepare>` は `instance` 自体をその場で変換するため、ペナルティ法の重みを変えるなどしてインスタンスを使い回す場合は、変換前に `copy.copy(instance)` でコピーを取ってください。
+:::
+
 また、得られた解は {py:meth}`decision_variables_df <ommx.Solution.decision_variables_df>` メソッドを使うことで `pandas.DataFrame` オブジェクトとして確認することができます:
 
 ```{code-cell} ipython3
