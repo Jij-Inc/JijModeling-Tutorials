@@ -118,8 +118,10 @@ Because the table columns, including the ID column, differ by kind, the constrai
 :::{tip}
 There are two ways to retrieve constraints from an OMMX instance, depending on your use case:
 
-- To retrieve constraints as a `pandas.DataFrame` and display them as a table in a Jupyter Notebook, use {py:meth}`constraints_df <ommx.Instance.constraints_df>`.
-- Otherwise, use the {py:attr}`constraints <ommx.Instance.constraints>` property to retrieve all kinds of constraints as a dictionary-like {py:class}`ommx.ConstraintCollection` without specifying `kind`.
+- To display constraints as a table or manipulate them with pandas, use {py:meth}`constraints_df <ommx.Instance.constraints_df>` to retrieve constraints of a specified kind as a `pandas.DataFrame`.
+- To process constraints programmatically, use the {py:attr}`constraints <ommx.Instance.constraints>` property. Without specifying `kind`, it returns all kinds of constraints as a dictionary-like {py:class}`ommx.ConstraintCollection` (mapping constraint IDs to objects whose class varies by kind), so you can branch on each object's class.
+
+The same distinction applies to {py:class}`ommx.Solution` and {py:class}`ommx.SampleSet`.
 :::
 
 ```{code-cell} ipython3

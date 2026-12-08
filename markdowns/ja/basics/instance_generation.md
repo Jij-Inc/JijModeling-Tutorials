@@ -114,10 +114,12 @@ for kind in instance1.active_constraint_kinds:
 ID 列をはじめ表の列構成は種類ごとに異なるため、制約は 1 つの表にはまとまらず、上のセルでは {py:attr}`active_constraint_kinds <ommx.Instance.active_constraint_kinds>` から有効な制約がある種類を取得し、それぞれの表を表示しています。
 
 :::{tip}
-OMMX のインスタンスから制約を取り出す方法は 2 つあり、用途に応じて次のように使い分けます。
+OMMX のインスタンスから制約を取り出す方法は 2 つあり、用途に応じて使い分けます。
 
-- 制約を `pandas.DataFrame` で取得し、Jupyter Notebook 上で表として表示したい場合は、{py:meth}`constraints_df <ommx.Instance.constraints_df>` を使います。
-- そうでない場合は、{py:attr}`constraints <ommx.Instance.constraints>` プロパティを使うと、`kind` を指定せずにすべての種類の制約を辞書のような {py:class}`ommx.ConstraintCollection` として取得できます。
+- 表として表示したり pandas で加工したりしたい場合は、{py:meth}`constraints_df <ommx.Instance.constraints_df>` で指定した種類の制約を `pandas.DataFrame` として取得します。
+- 制約をプログラムで処理したい場合は、{py:attr}`constraints <ommx.Instance.constraints>` プロパティを使います。`kind` を指定せずにすべての種類の制約を辞書のような {py:class}`ommx.ConstraintCollection`（キーは制約の ID、値は種類ごとに異なるクラスのオブジェクト）として取得でき、クラスで場合分けして扱えます。
+
+この使い分けは {py:class}`ommx.Solution` や {py:class}`ommx.SampleSet` でも同様です。
 :::
 
 ```{code-cell} ipython3
