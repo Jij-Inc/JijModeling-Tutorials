@@ -187,4 +187,4 @@ In addition, although `jm.is_same` is documented not to compare `description`, i
 
 ## Other Changes
 
-- Change 1
+- Added support for Python 3.15 and for free-threaded runtimes of Python 3.15 and later.
