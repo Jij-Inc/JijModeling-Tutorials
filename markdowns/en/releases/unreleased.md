@@ -69,4 +69,4 @@ Using the same name in separate `for` clauses of one comprehension is still allo
 
 ## Other Changes
 
-- Change 1
+- Added support for Python 3.15 and for free-threaded runtimes of Python 3.15 and later.
