@@ -19,7 +19,17 @@ kernelspec:
 
 +++
 
-### 機能 1
+### OMMX Python SDK 3 への対応
+
+JijModeling が OMMX Python SDK 3 でも動作するようになりました。OMMX Python SDK 2.9 も引き続き利用できます。
+
+制約検出で検出された one-hot 制約と SOS1 制約の出力形式は、実行環境にインストールされている OMMX Python SDK のバージョンによって次のように異なります。
+
+- SDK 3：OMMX の特殊制約（one-hot 制約・SOS1 制約）として出力されます。
+- SDK 2.9：これまでどおり通常の制約のまま出力され、検出結果は `constraint_hints` に格納されます。
+
+なお、必要な OMMX Python SDK のバージョンは 2.9.0 以上になりました（これまでは 2.8.0 以上）。
+OMMX Python SDK 2.8 以前から 2.9 への移行に大きな障壁はないものと想定していますが、2.9 以降へ移行できない場合は、JijModeling の以前のリリースをご利用ください。
 
 +++
 
@@ -65,7 +75,39 @@ instance.evaluate({}).objective
 
 一つの内包表記の別々の `for` 節で同じ名前を使うことは、これまでどおり可能です。
 
-### バグ修正 2：ラムダ式の引数や `for` 節の一時変数が他の変数と衝突する問題の修正
+### バグ修正 2：`fixed_variables` で変数を固定した際の one-hot 制約などの扱いの修正
+
+制約検出が有効な場合に、`fixed_variables` で決定変数の値を固定したときの one-hot 制約などの扱いについて、二つの問題を修正しました。
+
+一つ目として、one-hot 制約の変数を一つだけ残してすべて 0 に固定すると、残った変数を 1 とする制約に加えて、それと同じ内容になった元の制約も有効なまま残っていました。
+本リリースからは、元の制約は削除された制約に移されます。
+
+```{code-cell} ipython3
+import jijmodeling as jm
+
+problem = jm.Problem("problem")
+x = problem.BinaryVar("x", shape=(3,))
+problem += problem.Constraint("one-hot", x[0] + x[1] + x[2] == 1)
+
+instance = problem.eval({}, fixed_variables={"x": {0: 0, 1: 0}})
+print("constraints:", instance.constraints)
+print("removed_constraints:", instance.removed_constraints)
+```
+
+二つ目として、`x[0] + x[0] + x[1] == 1` のように同じ変数が複数回現れる `== 1` や `<= 1` の制約では、変数の固定によって満たせなくなった制約が、充足済みとして削除されることがありました。
+本リリースからは、以下の `x1 + 1 == 0` のように有効な制約として残ります。
+
+```{code-cell} ipython3
+problem = jm.Problem("problem")
+x = problem.BinaryVar("x", shape=(2,))
+problem += problem.Constraint("constraint", x[0] + x[0] + x[1] == 1)
+
+instance = problem.eval({}, fixed_variables={"x": {0: 1}})
+print("constraints:", instance.constraints)
+print("removed_constraints:", instance.removed_constraints)
+```
+
+### バグ修正 3：ラムダ式の引数や `for` 節の一時変数が他の変数と衝突する問題の修正
 
 $\LaTeX$出力時等の変数の表示名の扱いが不十分だったために、ラムダ式の引数や内包表記の `for` 節の一時変数が定義済の決定変数・カテゴリーラベルなどと衝突してしまう問題を修正しました。
 この不具合は、カテゴリーラベルと添え字が同じ名前であったり、Protobuf で保存されたモデルをデシリアライズした場合、モデル自体は正しく動作しますが $\LaTeX$ 出力やエラー出力での表示がおかしくなる問題として発現していました。
@@ -99,7 +141,7 @@ deserialized.objective
 
 なお、以前のリリースでシリアライズした Protobuf では、一時変数の名前が保存されていないため、表示上は$i$ではなく$x1$などとなります。
 
-### バグ修正 3：内容が同じ数理モデルどうしを `jm.is_same` が異なると判定することがある問題の修正
+### バグ修正 4：内容が同じ数理モデルどうしを `jm.is_same` が異なると判定することがある問題の修正
 
 本質的に同一な二つの数理モデルを `jm.is_same` で比較した際、目的関数の設定方法によっては `False` が返ることがある問題を修正しました。
 
