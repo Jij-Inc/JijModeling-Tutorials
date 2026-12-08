@@ -103,12 +103,17 @@ Once the model and instance data are prepared, you can compile them into an OMMX
 The simplest way is to use the {py:meth}`Problem.eval() <jijmodeling.Problem.eval>` method:
 
 ```{code-cell} ipython3
+from ommx import ConstraintID, ConstraintKind
+
 instance1 = problem.eval(instance_data)
-instance1.constraints_df
+instance1.constraints_df(kind=ConstraintKind.Regular)
 ```
 
+The {py:meth}`ommx.Instance.constraints_df` method takes a required keyword argument `kind` ({py:class}`ommx.ConstraintKind`) to select the kind of constraints to list.
+`ConstraintKind.Regular` selects ordinary equality and inequality constraints; the other kinds are the special constraints `ConstraintKind.OneHot`, `ConstraintKind.Sos1`, and `ConstraintKind.Indicator`.
+
 ```{code-cell} ipython3
-instance1.decision_variables_df
+instance1.decision_variables_df()
 ```
 
 ```{code-cell} ipython3
@@ -125,8 +130,10 @@ instance2 = compiler.eval_problem(problem)
 assert instance1.objective.almost_equal(instance2.objective)
 assert len(instance1.constraints) == 1
 assert len(instance2.constraints) == 1
-assert instance2.constraints[0].equality == instance1.constraints[0].equality
-assert instance2.constraints[0].function == instance1.constraints[0].function
+constraint1 = instance1.constraints[ConstraintID(0)]
+constraint2 = instance2.constraints[ConstraintID(0)]
+assert constraint2.equality == constraint1.equality
+assert constraint2.function.almost_equal(constraint1.function)
 ```
 
 :::{admonition} Why do we pass the problem twice?
@@ -156,9 +163,9 @@ variables via {py:meth}`~jijmodeling.Compiler.get_constraint_id_by_name` and
 {py:meth}`~jijmodeling.Compiler.get_decision_variable_by_name`.
 
 In addition to compiling instances, {py:class}`~jijmodeling.Compiler` can evaluate individual scalar
-functions into OMMX {py:class}`~ommx.v1.Function` objects via
+functions into OMMX {py:class}`~ommx.Function` objects via
 {py:meth}`~jijmodeling.Compiler.eval_function`, or compile individual constraints (without registering
-them on a Problem) into OMMX {py:class}`~ommx.v1.Constraint` objects via
+them on a Problem) into OMMX {py:class}`~ommx.Constraint` objects via
 {py:meth}`~jijmodeling.Compiler.eval_constraint`.
 Below is an example that evaluates a function expression using decision variables from `problem`:
 
@@ -168,7 +175,7 @@ compiler.eval_function(jm.sum(x_.roll(1) * x_) - 1)
 ```
 
 These `eval_function` and `eval_constraint` methods are useful for debugging, and can also be used to
-transform a compiled {py:class}`ommx.v1.Instance`.
+transform a compiled {py:class}`ommx.Instance`.
 
 Once created, a Compiler can be reused across multiple models that share placeholders and decision
 variables, and the **ID mappings for decision variables and constraints are preserved**. This is useful for
@@ -181,9 +188,9 @@ When IDs must remain consistent, create one {py:class}`~jijmodeling.Compiler` ex
 :class: tip
 
 The  OMMX SDK provides various features for transforming a compiled
-{py:class}`~ommx.v1.Instance` object. For example, you can fix decision variable values or use
-{py:meth}`ommx.v1.Instance.to_qubo` to convert a constrained problem into an unconstrained QUBO
-via a penalty method. For details, see the official [OMMX documentation](https://jij-inc.github.io/ommx/en/).
+{py:class}`~ommx.Instance` object. For example, you can fix decision variable values or use
+{py:meth}`ommx.Instance.to_qubo` to convert a constrained problem into an unconstrained QUBO
+via a penalty method. For details, see the official [OMMX documentation](https://jij-inc-ommx.readthedocs-hosted.com/en/latest/).
 :::
 
 ### Options for {py:meth}`eval <jijmodeling.Problem.eval>` and {py:meth}`eval_problem <jijmodeling.Compiler.eval_problem>`
@@ -194,7 +201,7 @@ arguments to control behavior:
 
 `prune_unused_vars: bool`
 :    When set to `True`, only decision variables that appear in the objective or constraints are registered in
-     the {py:class}`~ommx.v1.Instance`. The default is `False`, and decision variables that do not appear in the
+     the {py:class}`~ommx.Instance`. The default is `False`, and decision variables that do not appear in the
      model are still registered.
 
 `constraint_detection: Optional[ConstraintDetectionConfig | bool] = None`
@@ -212,30 +219,32 @@ Below is an example using the SCIP adapter:
 ```{code-cell} ipython3
 from ommx_pyscipopt_adapter import OMMXPySCIPOptAdapter
 
-# Solve the problem via SCIP and get a solution as ommx.v1.Solution
+# Solve the problem via SCIP and get a solution as ommx.Solution
 solution = OMMXPySCIPOptAdapter.solve(instance1)
 
 print(f"Optimal objective value: {solution.objective}")
 
-solution.decision_variables_df[["name", "subscripts", "value"]]
+solution.decision_variables_df()[["name", "subscripts", "value"]]
 ```
 
 For details on how to use OMMX Adapters, see the
-{external+ommx_doc:doc}`OMMX User Guide <introduction>`.
-In addition to SCIP, {external+ommx_doc:doc}`OMMX Adapters for various solvers <user_guide/supported_ommx_adapters>`
+{external+ommx_doc:doc}`book/transform_and_solve` chapter of the OMMX documentation.
+In addition to SCIP, {external+ommx_doc:doc}`OMMX Adapters for various solvers <api/adapters>`
 are available and can be used in the same manner.
 
-:::{admonition} OMMX SDK name-based extraction does not support dict-based variables or constraints
+:::{admonition} OMMX SDK name-based extraction does not support lookup by string keys
 :class: important
 
-The {py:class}`~ommx.v1.Solution` object provides name-based extraction methods such as
-{py:meth}`~ommx.v1.Solution.extract_decision_variables` and
-{py:meth}`~ommx.v1.Solution.extract_constraints`.
-At the moment, these do not support decision variables or constraints with string subscripts, so calling
-them on a `Solution` for models that use dictionaries or category labels will raise an error.
-In such cases, use {py:meth}`Compiler.get_constraint_id_by_name() <jijmodeling.Compiler.get_constraint_id_by_name>`
+The {py:class}`~ommx.Solution` object provides name-based extraction methods such as
+{py:meth}`~ommx.Solution.extract_decision_variables` and
+{py:meth}`~ommx.Solution.extract_constraints`.
+However, the keys of the dictionaries returned by these methods are tuples of integers rather than the
+string keys used in models with dictionaries or category labels, so the returned dictionary cannot be
+looked up using the model's string keys.
+To look up values by the model's own keys, use
+{py:meth}`Compiler.get_constraint_id_by_name() <jijmodeling.Compiler.get_constraint_id_by_name>`
 or {py:meth}`Compiler.get_decision_variable_by_name() <jijmodeling.Compiler.get_decision_variable_by_name>` to
 retrieve IDs from the compiler, and pass those IDs to
-{py:meth}`ommx.v1.Solution.get_constraint_value` or
-{py:meth}`ommx.v1.Solution.get_decision_variable_by_id` to retrieve values.
+{py:meth}`ommx.Solution.get_constraint_value` or
+{py:meth}`ommx.Solution.get_decision_variable_by_id` to retrieve values.
 :::

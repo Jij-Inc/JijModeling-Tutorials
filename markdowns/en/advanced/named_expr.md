@@ -23,7 +23,7 @@ Like decision variables and placeholders, it can be declared using the {py:meth}
 | `definition` | Required. {py:data}`~jijmodeling.ExpressionLike` | The definition of the named expression. You can pass JijModeling expression objects or any object that can be converted into an expression, such as Python numbers, strings, tuples, lists, dictionaries, and NumPy arrays. |
 | `description` | `Optional[str]` | Optional. A description of the named expression. It is used in mathematical output and in expressions saved to OMMX. |
 | `latex` | `Optional[str]` | Optional. A $\LaTeX$ representation of the named expression. It is used when rendering mathematical output. |
-| `save_in_ommx` | `bool` | Optional, default `False`. If set to `True`, and the conditions described later are satisfied, the expression is saved in the OMMX instance as an {py:class}`ommx.v1.NamedFunction`. |
+| `save_in_ommx` | `bool` | Optional, default `False`. If set to `True`, and the conditions described later are satisfied, the expression is saved in the OMMX instance as an {py:class}`ommx.NamedFunction`. |
 
 {py:class}`~jijmodeling.NamedExpr` has the following two main use cases:
 
@@ -90,6 +90,8 @@ The definition of $N$ now appears in the `Named Expressions` section at the end,
 Also, although $N$ defined by {py:meth}`~jijmodeling.Problem.NamedExpr` is treated as a kind of variable in the JijModeling model, it is automatically expanded during compilation. Therefore, whether or not you use {py:meth}`~jijmodeling.Problem.NamedExpr` does not change the resulting OMMX instance.
 
 ```{code-cell} ipython3
+from ommx import ConstraintID
+
 knapsack_instance_data = {
     "v": [10, 13, 18, 31, 7, 15],
     "w": [11, 15, 20, 35, 10, 33],
@@ -100,8 +102,8 @@ instance_named = knapsack.eval(knapsack_instance_data)
 instance_unnamed = knapsack_unnamed.eval(knapsack_instance_data)
 
 assert instance_named.objective.almost_equal(instance_unnamed.objective)
-assert instance_named.constraints[0].function.almost_equal(
-    instance_unnamed.constraints[0].function
+assert instance_named.constraints[ConstraintID(0)].function.almost_equal(
+    instance_unnamed.constraints[ConstraintID(0)].function
 )
 ```
 
@@ -221,10 +223,10 @@ In the code above, we give the total-weight expression the name `total_weight`, 
 instance = knapsack_weight.eval(knapsack_instance_data)
 ```
 
-You can inspect the expressions saved in the OMMX instance via the {py:meth}`ommx.v1.Instance.named_functions` and {py:meth}`ommx.v1.Instance.named_functions_df` properties.
+You can inspect the expressions saved in the OMMX instance via the {py:attr}`ommx.Instance.named_functions` property and the {py:meth}`ommx.Instance.named_functions_df` method.
 
 ```{code-cell} ipython3
-instance.named_functions_df
+instance.named_functions_df()
 ```
 
 :::{tip}
@@ -234,18 +236,28 @@ To get the `NamedFunction` IDs corresponding to expressions saved in the OMMX in
 +++
 
 Now let us solve this OMMX instance with OpenJij and inspect the value of `total_weight` in the resulting solution.
+For an explanation of the steps used to pass the instance to OpenJij, see {doc}`../quickstart/openjij`.
 
 ```{code-cell} ipython3
+import copy
+
+from ommx import FixedPenaltyPreparation
 from ommx_openjij_adapter import OMMXOpenJijSAAdapter
 
-solution = OMMXOpenJijSAAdapter.solve(
-    instance,
+policy = OMMXOpenJijSAAdapter.recommended_preparation_policy()
+policy.fixed_penalty = FixedPenaltyPreparation.uniform_penalty_method_with_fixed_weight(
+    weight=1.6
+)
+prepared = copy.copy(instance)
+prepared.prepare(OMMXOpenJijSAAdapter.INPUT_CLASS, policy)
+
+solution = OMMXOpenJijSAAdapter.solve_without_preparation(
+    prepared,
     num_reads=100,
     num_sweeps=10,
-    uniform_penalty_weight=1.6,
 )
 
-solution.named_functions_df
+solution.named_functions_df()
 ```
 
 This confirms that the value of the expression `total_weight` saved in the OMMX instance can be evaluated.

@@ -170,7 +170,7 @@ from ommx_pyscipopt_adapter import OMMXPySCIPOptAdapter
 instance = problem.eval(instance_data)
 solution = OMMXPySCIPOptAdapter.solve(instance)
 
-solution.decision_variables_df
+solution.decision_variables_df()
 ```
 
 ## 不定形な配列の表現

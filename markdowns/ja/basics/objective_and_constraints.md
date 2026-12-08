@@ -302,8 +302,10 @@ problem
 この例では、 $N$, $M$ は一次元の添え字の集合であり、データを与えるまで重複しているかどうかはわかりません。たとえば、次のようなインスタンスデータを与えれば、上の問題は問題なくインスタンスへとコンパイルできます：
 
 ```{code-cell} ipython3
+from ommx import ConstraintKind
+
 instance_ok = problem.eval({"N": [0, 2, 4], "M": [1, 3, 5]})
-instance_ok.constraints_df
+instance_ok.constraints_df(kind=ConstraintKind.Regular)
 ```
 
 +++ {"vscode": {"languageId": "bat"}}

@@ -44,7 +44,7 @@ In this way, each model serves as a schema that produces instances from individu
 Workflow of solving optimization problems with JijModeling and OMMX
 :::
 
-Mathematical models defined in JijModeling are ultimately **compiled** into instances expressed in the [OMMX Message format](https://jij-inc.github.io/ommx/en/introduction.html).
+Mathematical models defined in JijModeling are ultimately **compiled** into instances expressed in the [OMMX Message format](https://jij-inc-ommx.readthedocs-hosted.com/en/latest/).
 OMMX Message is a solver-independent data exchange format for mathematical optimization, so you can **switch solvers freely** among those provided by Jij (such as JijZeptSolver and OpenJij, etc.) and other solvers (such as SCIP, Gurobi, and FixstarsAmplify, etc.).
 
 ### 3. Early error detection with type checking

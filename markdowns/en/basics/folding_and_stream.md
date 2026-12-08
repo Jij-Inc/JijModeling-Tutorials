@@ -366,7 +366,7 @@ problem
 ```
 
 ```{code-cell} ipython3
-import ommx.v1
+import ommx
 
 a_data = [1, 3, 5]
 b_data = [7, 3, 4]
@@ -377,7 +377,7 @@ xs = [compiler.get_decision_variable_by_name("x", [i]) for i in range(10)]
 
 instance = compiler.eval_problem(problem)
 
-expected = ommx.v1.Function(xs[1] + xs[3] + xs[5] + xs[7] + xs[3] + xs[4])
+expected = ommx.Function(xs[1] + xs[3] + xs[5] + xs[7] + xs[3] + xs[4])
 assert instance.objective.almost_equal(expected)
 ```
 
@@ -400,7 +400,7 @@ problem
 ```
 
 ```{code-cell} ipython3
-import ommx.v1
+import ommx
 
 L_data = ["a", "b", "c", "d", "e"]
 A_data = ["a", "b", "c", "a"]
@@ -411,7 +411,7 @@ compiler = jm.Compiler.from_problem(problem, instance_data)
 xs = {i: compiler.get_decision_variable_by_name("x", [i]) for i in L_data}
 
 instance = compiler.eval_problem(problem)
-expected = ommx.v1.Function(
+expected = ommx.Function(
     B_data["a"] * xs["a"] + B_data["a"] * xs["a"] + B_data["c"] * xs["c"]
 )
 
@@ -437,7 +437,7 @@ problem
 ```
 
 ```{code-cell} ipython3
-import ommx.v1
+import ommx
 
 L_data = ["a", "b", "c", "d", "e"]
 A_data = ["a", "b", "c", "a"]
@@ -448,7 +448,7 @@ compiler = jm.Compiler.from_problem(problem, instance_data)
 xs = {i: compiler.get_decision_variable_by_name("x", [i]) for i in L_data}
 
 instance = compiler.eval_problem(problem)
-expected = ommx.v1.Function(B_data["e"] * xs["e"] + B_data["d"] * xs["d"])
+expected = ommx.Function(B_data["e"] * xs["e"] + B_data["d"] * xs["d"])
 
 assert instance.objective.almost_equal(expected)
 ```

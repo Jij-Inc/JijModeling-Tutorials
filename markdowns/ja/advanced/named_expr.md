@@ -23,7 +23,7 @@ JijModeling では、名前つきの式を表すクラスとして {py:class}`~j
 | `definition` | 必須。{py:data}`~jijmodeling.ExpressionLike` | 名前つき式の定義。JijModeling の式オブジェクトや、Python の数値、文字列、タプル、リスト、辞書、NumPy 配列など、式に変換可能なオブジェクトを指定できます。 |
 | `description` | `Optional[str]` | 省略可。名前つき式の説明。数式出力や OMMX に保存される式の説明に使用されます。 |
 | `latex` | `Optional[str]` | 省略可。名前つき式の $\LaTeX$ 表現。数式出力時に使用されます。 |
-| `save_in_ommx` | `bool` | 省略可（デフォルト：`False`）。`True` にすると、後述する条件を満たす場合、OMMX インスタンスに {py:class}`ommx.v1.NamedFunction` として保存されます。 |
+| `save_in_ommx` | `bool` | 省略可（デフォルト：`False`）。`True` にすると、後述する条件を満たす場合、OMMX インスタンスに {py:class}`ommx.NamedFunction` として保存されます。 |
 
 {py:class}`~jijmodeling.NamedExpr` には、以下の 2 つの使い方があります。
 
@@ -90,6 +90,8 @@ knapsack
 また、 {py:meth}`~jijmodeling.Problem.NamedExpr` で定義された $N$ は JijModeling の数理モデルの中では変数の一種として扱われますが、コンパイル時に自動で展開されるため、 {py:meth}`~jijmodeling.Problem.NamedExpr` の有無で OMMX インスタンスが変わることはありません。
 
 ```{code-cell} ipython3
+from ommx import ConstraintID
+
 knapsack_instance_data = {
     "v": [10, 13, 18, 31, 7, 15],
     "w": [11, 15, 20, 35, 10, 33],
@@ -100,8 +102,8 @@ instance_named = knapsack.eval(knapsack_instance_data)
 instance_unnamed = knapsack_unnamed.eval(knapsack_instance_data)
 
 assert instance_named.objective.almost_equal(instance_unnamed.objective)
-assert instance_named.constraints[0].function.almost_equal(
-    instance_unnamed.constraints[0].function
+assert instance_named.constraints[ConstraintID(0)].function.almost_equal(
+    instance_unnamed.constraints[ConstraintID(0)].function
 )
 ```
 
@@ -218,10 +220,10 @@ knapsack_weight
 instance = knapsack_weight.eval(knapsack_instance_data)
 ```
 
-OMMX インスタンスに保存された式は、 {py:meth}`ommx.v1.Instance.named_functions` や {py:meth}`ommx.v1.Instance.named_functions_df` プロパティで確認することができます。
+OMMX インスタンスに保存された式は、{py:attr}`ommx.Instance.named_functions` プロパティや {py:meth}`ommx.Instance.named_functions_df` メソッドで確認することができます。
 
 ```{code-cell} ipython3
-instance.named_functions_df
+instance.named_functions_df()
 ```
 
 :::{tip}
@@ -231,18 +233,28 @@ OMMX インスタンスに保存された式に対応する NamedFunction の ID
 +++
 
 それでは、この OMMX インスタンスを OpenJij で解き、得られた解における `total_weight` の値を確認してみましょう。
+インスタンスを OpenJij に渡す手順の説明については、{doc}`../quickstart/openjij` を参照してください。
 
 ```{code-cell} ipython3
+import copy
+
+from ommx import FixedPenaltyPreparation
 from ommx_openjij_adapter import OMMXOpenJijSAAdapter
 
-solution = OMMXOpenJijSAAdapter.solve(
-    instance,
+policy = OMMXOpenJijSAAdapter.recommended_preparation_policy()
+policy.fixed_penalty = FixedPenaltyPreparation.uniform_penalty_method_with_fixed_weight(
+    weight=1.6
+)
+prepared = copy.copy(instance)
+prepared.prepare(OMMXOpenJijSAAdapter.INPUT_CLASS, policy)
+
+solution = OMMXOpenJijSAAdapter.solve_without_preparation(
+    prepared,
     num_reads=100,
     num_sweeps=10,
-    uniform_penalty_weight=1.6,
 )
 
-solution.named_functions_df
+solution.named_functions_df()
 ```
 
 確かに OMMX インスタンスに保存した式 `total_weight` の値を評価することができました。
