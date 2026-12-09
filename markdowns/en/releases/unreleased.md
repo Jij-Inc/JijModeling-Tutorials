@@ -175,7 +175,36 @@ removed_constraints: []
 
 +++
 
-### Bugfix 1
+### Bugfix 1: Random data generation is now reproducible for a given seed
+
+Fixed an issue where {py:meth}`Problem.generate_random_dataset <jijmodeling.Problem.generate_random_dataset>` and {py:meth}`Problem.generate_random_instance <jijmodeling.Problem.generate_random_instance>` could return different data for the same seed.
+The generated values depended on the order in which placeholders and category labels were processed internally, and this order could change every time the model was built.
+Calling the method repeatedly on the same `Problem` object returned the same data, but building the same model again, or running the same script in a new process, could produce different values.
+
+Starting with this release, the same model definition, options, and seed always produce the same data.
+
+```{code-cell} ipython3
+import jijmodeling as jm
+
+
+def build_problem():
+    problem = jm.Problem("problem")
+    A = problem.CategoryLabel("A")
+    B = problem.CategoryLabel("B")
+    problem.Float("cost_a", dict_keys=A)
+    problem.Float("cost_b", dict_keys=B)
+    return problem
+
+
+options = {"A": {"size": range(1, 5)}, "B": {"size": range(1, 5)}}
+datasets = [
+    build_problem().generate_random_dataset(seed=42, options=options)
+    for _ in range(10)
+]
+all(dataset == datasets[0] for dataset in datasets)
+```
+
+Note that for a given seed, this release may generate different values than earlier releases did.
 
 
 ## Other Changes
