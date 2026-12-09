@@ -180,4 +180,4 @@ removed_constraints: []
 
 ## その他の変更
 
-- 変更1：
+- 変更 1：
