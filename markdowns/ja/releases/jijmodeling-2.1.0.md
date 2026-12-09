@@ -4,7 +4,7 @@ jupytext:
     extension: .md
     format_name: myst
     format_version: 0.13
-    jupytext_version: 1.19.6
+    jupytext_version: 1.19.8
 kernelspec:
   display_name: .venv
   language: python
@@ -104,4 +104,4 @@ def problem(problem: jm.DecoratedProblem):
 
 ## その他の変更
 
-- `Problem` クラスに {py:attr}`Problem.name` および {py:attr}`Problem.sense` プロパティが追加されました。
+- `Problem` クラスに {py:attr}`Problem.name <jijmodeling.Problem.name>` および {py:attr}`Problem.sense <jijmodeling.Problem.sense>` プロパティが追加されました。

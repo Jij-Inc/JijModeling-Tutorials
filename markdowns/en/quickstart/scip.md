@@ -4,7 +4,7 @@ jupytext:
     extension: .md
     format_name: myst
     format_version: 0.13
-    jupytext_version: 1.19.6
+    jupytext_version: 1.19.8
 kernelspec:
   display_name: .venv
   language: python
@@ -133,7 +133,7 @@ instance = knapsack_problem.eval(instance_data)
 ```
 
 :::{hint}
-The return value of {py:meth}`Problem.eval <jijmodeling.Problem.eval>` is an {py:class}`ommx.v1.Instance` object. For details, see {doc}`../basics/instance_generation` and {external+ommx_doc:doc}`user_guide/instance`.
+The return value of {py:meth}`Problem.eval <jijmodeling.Problem.eval>` is an {py:class}`ommx.Instance` object. For details, see {doc}`../basics/instance_generation`.
 :::
 
 +++
@@ -145,18 +145,18 @@ Now, let's solve the instance obtained in Step3 with the optimization solver SCI
 ```{code-cell} ipython3
 from ommx_pyscipopt_adapter import OMMXPySCIPOptAdapter
 
-# Solve through SCIP and retrieve results as an ommx.v1.Solution
+# Solve through SCIP and retrieve results as an ommx.Solution
 solution = OMMXPySCIPOptAdapter.solve(instance)
 
 print(f"Optimal value of the objective function: {solution.objective}")
 ```
 
-In addition, you can display the state of the decision variables as a `pandas.DataFrame` object using the {py:meth}`decision_variables_df <ommx.v1.Solution.decision_variables_df>` property of `solution`:
+In addition, you can display the state of the decision variables as a `pandas.DataFrame` object using the {py:meth}`decision_variables_df <ommx.Solution.decision_variables_df>` method of `solution`:
 
 ```{code-cell} ipython3
-solution.decision_variables_df[["name", "subscripts", "value"]]
+solution.decision_variables_df()[["name", "subscripts", "value"]]
 ```
 
 :::{hint}
-`OMMXPySCIPOptAdapter.solve` returns an `ommx.v1.Solution` object. For more information, see [here](https://jij-inc.github.io/ommx/en/user_guide/solution.html).
+`OMMXPySCIPOptAdapter.solve` returns an `ommx.Solution` object.
 :::

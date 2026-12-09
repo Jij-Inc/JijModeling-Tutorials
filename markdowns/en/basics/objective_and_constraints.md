@@ -4,7 +4,7 @@ jupytext:
     extension: .md
     format_name: myst
     format_version: 0.13
-    jupytext_version: 1.19.6
+    jupytext_version: 1.19.8
 kernelspec:
   display_name: .venv
   language: python
@@ -147,7 +147,7 @@ Simply calling {py:meth}`Problem.Constraint() <jijmodeling.Problem.Constraint>` 
 :::{admonition} Removing constraints
 :class: important
 
-At present, there is no way to remove constraints from a model. In particular, note that you cannot "subtract" constraints from a model using the {py:func}`-= <jijmodeling.Problem.__isub__>` operator.
+At present, there is no way to remove constraints from a model. In particular, note that you cannot "subtract" constraints from a model using the {py:meth}`-= <jijmodeling.Problem.__isub__>` operator.
 :::
 
 +++
@@ -236,7 +236,7 @@ tsp_plain
 #### Array-to-array comparisons
 
 Another way to define a family of constraints is to use comparison expressions involving arrays or streams.
-As mentioned in {doc}`./expressions`, comparison expressions also support broadcasting.
+As mentioned in the [Comparison Operations](#comparison_exprs) section, comparison expressions also support broadcasting.
 Specifically, the comparison expressions that can be used to construct constraints are those whose left and right sides are one of the following combinations:
 
 1. A stream and a scalar
@@ -265,7 +265,7 @@ def tsp_array_comparison(problem: jm.DecoratedProblem):
 tsp_array_comparison
 ```
 
-Here, giving an `axis=i` argument to {py:meth}`Expression.sum() <jijmodeling.Expression.sum>` or {py:meth}`jm.sum() <jijmodeling.sum>` works the same way as {py:func}`numpy.sum`: rather than a single total sum, it returns an array of sums along that axis.
+Here, giving an `axis=i` argument to {py:meth}`Expression.sum() <jijmodeling.Expression.sum>` or {py:func}`jm.sum() <jijmodeling.sum>` works the same way as {py:func}`numpy.sum`: rather than a single total sum, it returns an array of sums along that axis.
 You can also pass multiple axes as a list.
 
 In the `one city` constraint above, {py:meth}`x.sum(axis=1) <jijmodeling.Expression.sum>` (0-indexed) sums along the second axis, which corresponds to cities, and produces an array representing the number of cities visited at each time.
@@ -308,7 +308,9 @@ In this example, $N$ and $M$ are one-dimensional index sets, and you cannot tell
 
 ```{code-cell} ipython3
 instance_ok = problem.eval({"N": [0, 2, 4], "M": [1, 3, 5]})
-instance_ok.constraints_df
+for kind in instance_ok.active_constraint_kinds:
+    print(repr(kind))
+    display(instance_ok.constraints_df(kind=kind))
 ```
 
 +++ {"vscode": {"languageId": "bat"}}
