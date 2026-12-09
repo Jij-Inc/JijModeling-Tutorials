@@ -141,7 +141,7 @@ OMMX のインスタンスから決定変数や制約の一覧を取得する方
 instance1.objective
 ```
 
-これは実際には {py:meth}`Compiler.from_problem() <jijmodeling.Compiler.from_problem>` メソッドと {py:meth}`Compiler.eval_problem() <jijmodeling.Compiler.eval_problem>` メソッドを呼び出しており、以下のように書くのと同値です：
+{py:meth}`Problem.eval() <jijmodeling.Problem.eval>` は実際には {py:meth}`Compiler.from_problem() <jijmodeling.Compiler.from_problem>` メソッドと {py:meth}`Compiler.eval_problem() <jijmodeling.Compiler.eval_problem>` メソッドを内部で呼び出しており、上記の `instance1` の生成は以下のように書くのと同値です：
 
 ```{code-cell} ipython3
 compiler = jm.Compiler.from_problem(problem, instance_data)

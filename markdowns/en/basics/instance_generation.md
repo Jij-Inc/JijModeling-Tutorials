@@ -143,8 +143,7 @@ Finally, let's check the objective function.
 instance1.objective
 ```
 
-This actually calls {py:meth}`Compiler.from_problem() <jijmodeling.Compiler.from_problem>` and
-{py:meth}`Compiler.eval_problem() <jijmodeling.Compiler.eval_problem>` internally, and is equivalent to:
+{py:meth}`Problem.eval() <jijmodeling.Problem.eval>` actually calls {py:meth}`Compiler.from_problem() <jijmodeling.Compiler.from_problem>` and {py:meth}`Compiler.eval_problem() <jijmodeling.Compiler.eval_problem>` internally, and creating `instance1` above is equivalent to:
 
 ```{code-cell} ipython3
 compiler = jm.Compiler.from_problem(problem, instance_data)
