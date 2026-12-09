@@ -4,7 +4,7 @@ jupytext:
     extension: .md
     format_name: myst
     format_version: 0.13
-    jupytext_version: 1.19.6
+    jupytext_version: 1.19.8
 kernelspec:
   display_name: .venv
   language: python
@@ -146,6 +146,8 @@ tsp_problem
 それでは、ランダムな値を使ってインスタンスを生成してみましょう。
 
 ```{code-cell} ipython3
+from ommx import ConstraintID
+
 num_cities = 5
 np.random.seed(42)
 xs = np.random.rand(num_cities)
@@ -156,7 +158,9 @@ dist = np.sqrt((XX- XX_T)**2 + (YY-YY_T)**2)
 instance_data = {"N": num_cities, "d": dist}
 
 instance = tsp_problem.eval(instance_data)
-instance.constraints_df
+for kind in instance.active_constraint_kinds:
+    print(repr(kind))
+    display(instance.constraints_df(kind=kind))
 ```
 
 ```{code-cell} ipython3
@@ -169,10 +173,10 @@ instance.objective
 compiler = jm.Compiler.from_problem(tsp_problem, instance_data)
 instance_2 = compiler.eval_problem(tsp_problem)
 assert instance.objective.almost_equal(instance_2.objective)
-assert all(instance.constraints[i].function.almost_equal(instance_2.constraints[i].function) for i in range(5))
+assert all(instance.constraints[ConstraintID(i)].function.almost_equal(instance_2.constraints[ConstraintID(i)].function) for i in range(5))
 ```
 
-残りは[OMMX Adapter](https://jij-inc.github.io/ommx/ja/user_guide/supported_ommx_adapters.html)を介して以前と同様に解くことができます！
+残りは[OMMX Adapter](https://jij-inc-ommx.readthedocs-hosted.com/ja/latest/api/adapters.html)を介して以前と同様に解くことができます！
 
 +++
 
@@ -441,8 +445,8 @@ JijModeling 1.14.0 以降、データセット読み込み機能は JijModeling 
 
 OMMX への移行方法については、以下の OMMX 公式ドキュメントをご参照ください：
 
-- [MIPLIBインスタンスのダウンロード](https://jij-inc.github.io/ommx/ja/tutorial/download_miplib_instance.html)
-- [QPLIBインスタンスのダウンロード](https://jij-inc.github.io/ommx/ja/tutorial/download_qplib_instance.html)
+- [MIPLIBインスタンスのダウンロード](https://jij-inc-ommx.readthedocs-hosted.com/ja/latest/autoapi/ommx/dataset/index.html#ommx.dataset.miplib2017)
+- [QPLIBインスタンスのダウンロード](https://jij-inc-ommx.readthedocs-hosted.com/ja/latest/autoapi/ommx/dataset/index.html#ommx.dataset.qplib)
 
 (jijmodeling-2-decorator-api)=
 ## 例で見るJijModeling 2（Decorator API）

@@ -4,7 +4,7 @@ jupytext:
     extension: .md
     format_name: myst
     format_version: 0.13
-    jupytext_version: 1.19.6
+    jupytext_version: 1.19.8
 kernelspec:
   display_name: .venv
   language: python
@@ -16,20 +16,6 @@ kernelspec:
 +++
 
 ## Feature Enhancements
-
-+++
-
-### Support for OMMX Python SDK 3
-
-JijModeling now works with OMMX Python SDK 3. OMMX Python SDK 2.9 remains supported.
-
-How one-hot and SOS1 constraints found by constraint detection are returned depends on the version of the OMMX Python SDK installed in the environment:
-
-- SDK 3: they are returned as OMMX special constraints (one-hot and SOS1 constraints).
-- SDK 2.9: as before, they are returned as regular constraints, and the detection results are stored in `constraint_hints`.
-
-Note that JijModeling now requires OMMX Python SDK 2.9.0 or later (previously 2.8.0 or later).
-We expect that moving from OMMX Python SDK 2.8 or earlier to 2.9 poses no major obstacles; if you cannot move to 2.9 or later, please use an earlier release of JijModeling.
 
 +++
 
@@ -117,23 +103,12 @@ problem
 Evaluating a problem that contains constraints conditioned on a binary decision variable requires **OMMX Python SDK 3.0 or later**.
 When evaluated with `Problem.eval()` under OMMX Python SDK 3, they are returned as OMMX indicator constraints:
 
-```python
+```{code-cell} ipython3
 instance = problem.eval({"N": 2, "cap": [10.0, 20.0]})
 for v in instance.decision_variables:
     print(f"x{v.id}: {v.name}{v.subscripts}")
 for c in instance.active_constraints.values():
     print(f"{c.name}{c.subscripts}: {c}")
-```
-
-```text
-x0: x[0]
-x1: x[1]
-x2: y[0]
-x3: y[1]
-capacity[0]: IndicatorConstraint(x2 = 1 → x0 - 10 <= 0)
-capacity[1]: IndicatorConstraint(x3 = 1 → x1 - 20 <= 0)
-idle[0]: IndicatorConstraint(x2 = 0 → x0 == 0)
-idle[1]: IndicatorConstraint(x3 = 0 → x1 == 0)
 ```
 
 With OMMX Python SDK 2.9, you can define the model and render it in $\LaTeX$, but calling `eval()` raises error {external+api_reference:doc}`E-OM0003 <error_codes/error/E-OM0003>` (even when the binary variable is fixed via `fixed_variables`).
@@ -170,23 +145,23 @@ def problem_static(problem: jm.DecoratedProblem):
 instance = problem_static.eval(
     {"N": 2, "limit": [5.0, 5.0], "use_limit": [1, 0]}
 )
-print("constraints:", instance.constraints)
-print("removed_constraints:", instance.removed_constraints)
+print("active_constraints:", instance.active_constraints)
+print("inactive_constraints:", instance.inactive_constraints)
 ```
 
-Evaluating the same `problem_static` with OMMX Python SDK 3 produces the following output:
+Evaluating the same `problem_static` with OMMX Python SDK 2.9 produces the following output:
 
 ```python
 instance = problem_static.eval(
     {"N": 2, "limit": [5.0, 5.0], "use_limit": [1, 0]}
 )
-print("active_constraints:", instance.active_constraints)
-print("inactive_constraints:", instance.inactive_constraints)
+print("constraints:", instance.constraints)
+print("removed_constraints:", instance.removed_constraints)
 ```
 
 ```text
-active_constraints: {ConstraintID(0): Constraint(x0 - 5 <= 0)}
-inactive_constraints: {ConstraintID(1): InactiveConstraint(x1 - 5 <= 0, reason=deactivated by static when condition, sense=when, condition=lambda (i: N): use_limit[i] == 1)}
+constraints: [Constraint(x0 - 5 <= 0)]
+removed_constraints: []
 ```
 
 #### Other notes
@@ -200,77 +175,9 @@ inactive_constraints: {ConstraintID(1): InactiveConstraint(x1 - 5 <= 0, reason=d
 
 +++
 
-### Bugfix 1: Clear error for a name repeated in a comprehension loop target
+### Bugfix 1
 
-Fixed an issue where, in the Decorator API, a comprehension whose tuple loop target uses the same name more than once, as in `for _, j, _ in ...`, failed with a type error unrelated to the cause.
-
-For example, the following definition:
-
-```python
-@jm.Problem.define("problem")
-def problem(problem: jm.DecoratedProblem):
-    tasks = problem.Placeholder(dtype=int, ndim=3, jagged=True)
-    problem += jm.max(j for _, j, _ in tasks.indices())
-```
-
-previously failed with an E-TE0014 error that didn't clearly explain the cause. Starting with this release, the definition is rejected with a syntax error ({external+api_reference:doc}`E-SE0014 <error_codes/error/E-SE0014>`) that names the repeated variable and points at its second occurrence:
-
-```text
-error[E-SE0014] The variable `_` appears more than once in the loop target of this comprehension.
-```
-
-Previously, the Decorator API silently merged repeated names in a loop target, such as `_`.
-Starting with this release, every name, including `_`, is treated as an ordinary variable name, and repeating one is an error.
-Every name in one loop target must therefore be distinct, including the names of positions you do not use:
-
-```{code-cell} ipython3
-import jijmodeling as jm
-
-
-@jm.Problem.define("problem")
-def problem(problem: jm.DecoratedProblem):
-    tasks = problem.Placeholder(dtype=int, ndim=3, jagged=True)
-    problem += jm.max(j for _1, j, _2 in tasks.indices())
-
-
-instance = problem.eval({"tasks": [[[0], [1]]]})
-instance.evaluate({}).objective
-```
-
-Using the same name in separate `for` clauses of one comprehension is still allowed.
-
-### Bugfix 2: Fix handling of one-hot and similar constraints when variables are fixed with `fixed_variables`
-
-Fixed two issues in how one-hot and similar constraints were handled when decision variables were fixed with `fixed_variables` and constraint detection was enabled.
-
-First, when all variables of a one-hot constraint except one were fixed to 0, the original constraint stayed active next to the constraint that sets the remaining variable to 1, although the two had become identical.
-Starting with this release, the original constraint is moved to the removed constraints.
-
-```{code-cell} ipython3
-import jijmodeling as jm
-
-problem = jm.Problem("problem")
-x = problem.BinaryVar("x", shape=(3,))
-problem += problem.Constraint("one-hot", x[0] + x[1] + x[2] == 1)
-
-instance = problem.eval({}, fixed_variables={"x": {0: 0, 1: 0}})
-print("constraints:", instance.constraints)
-print("removed_constraints:", instance.removed_constraints)
-```
-
-Second, for `== 1` or `<= 1` constraints in which the same variable occurs more than once, such as `x[0] + x[0] + x[1] == 1`, a constraint that could no longer be satisfied once the variables were fixed was sometimes removed as already satisfied.
-Starting with this release, it stays active, like `x1 + 1 == 0` below.
-
-```{code-cell} ipython3
-problem = jm.Problem("problem")
-x = problem.BinaryVar("x", shape=(2,))
-problem += problem.Constraint("constraint", x[0] + x[0] + x[1] == 1)
-
-instance = problem.eval({}, fixed_variables={"x": {0: 1}})
-print("constraints:", instance.constraints)
-print("removed_constraints:", instance.removed_constraints)
-```
 
 ## Other Changes
 
-- Added support for Python 3.15 and for free-threaded runtimes of Python 3.15 and later.
+- Change 1

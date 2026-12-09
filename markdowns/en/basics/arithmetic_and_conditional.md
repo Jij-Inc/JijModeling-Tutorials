@@ -4,7 +4,7 @@ jupytext:
     extension: .md
     format_name: myst
     format_version: 0.13
-    jupytext_version: 1.19.6
+    jupytext_version: 1.19.8
 kernelspec:
   display_name: .venv
   language: python
@@ -144,6 +144,7 @@ In addition to arithmetic operations, JijModeling expressions support elementary
 These functions can be applied to expressions regardless of whether they contain decision variables. Currently, however, compiling an instance results in an error if one of these functions is applied to an expression containing a decision variable.
 :::
 
+(comparison_exprs)=
 ## Comparison Operations
 
 ```{eval-rst}
