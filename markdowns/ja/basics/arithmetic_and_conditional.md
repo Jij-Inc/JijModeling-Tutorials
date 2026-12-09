@@ -4,7 +4,7 @@ jupytext:
     extension: .md
     format_name: myst
     format_version: 0.13
-    jupytext_version: 1.19.6
+    jupytext_version: 1.19.8
 kernelspec:
   display_name: .venv
   language: python
@@ -144,6 +144,7 @@ JijModeling の式では、加減乗除だけではなく、三角関数（{py:m
 これらの関数も決定変数の有無に関わらず式に適用できますが、現時点ではインスタンスへのコンパイル時に決定変数を含む式に適用されている場合はエラーになります。
 :::
 
+(comparison_exprs)=
 ## 比較式
 
 ```{eval-rst}

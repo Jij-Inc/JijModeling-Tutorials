@@ -4,7 +4,7 @@ jupytext:
     extension: .md
     format_name: myst
     format_version: 0.13
-    jupytext_version: 1.19.6
+    jupytext_version: 1.19.8
 kernelspec:
   display_name: jijmodeling-tutorial
   language: python
@@ -43,7 +43,7 @@ JijModeling では、数理モデルの記号的な定義と、入力される�
 JijModeling と OMMX による最適化問題の求解の流れ
 :::
 
-JijModeling で定義された数理モデルは、最終的に[OMMX Message形式](https://jij-inc.github.io/ommx/ja/introduction.html)で表現されたインスタンスへと**コンパイル**されます。
+JijModeling で定義された数理モデルは、最終的に[OMMX Message形式](https://jij-inc-ommx.readthedocs-hosted.com/ja/latest/)で表現されたインスタンスへと**コンパイル**されます。
 OMMX Message はソルバーに依存しない数理最適化用のデータ交換形式であるため、Jij が提供しているソルバー（JijZeptSolver, OpenJij など）やその他のソルバー（SCIP, Gurobi, FixstarsAmplify など）を**自由に切り替えて**問題を解くことができます。
 
 ### 3. 型検査による記述の誤りの早期発見

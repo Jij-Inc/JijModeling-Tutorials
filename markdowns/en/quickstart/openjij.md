@@ -4,7 +4,7 @@ jupytext:
     extension: .md
     format_name: myst
     format_version: 0.13
-    jupytext_version: 1.19.6
+    jupytext_version: 1.19.8
 kernelspec:
   display_name: jijmodeling-tutorial
   language: python
@@ -133,7 +133,7 @@ instance = knapsack_problem.eval(instance_data)
 ```
 
 :::{hint}
-The return value of {py:meth}`Problem.eval <jijmodeling.Problem.eval>` is an {py:class}`ommx.v1.Instance` object. For details, see {doc}`../basics/instance_generation` and {external+ommx_doc:doc}`user_guide/instance`.
+The return value of {py:meth}`Problem.eval <jijmodeling.Problem.eval>` is an {py:class}`ommx.Instance` object. For details, see {doc}`../basics/instance_generation`.
 :::
 
 +++
@@ -143,31 +143,48 @@ The return value of {py:meth}`Problem.eval <jijmodeling.Problem.eval>` is an {py
 Now, let's solve the instance obtained in Step3 with OpenJij's simulated annealing.
 
 ```{code-cell} ipython3
+from ommx import FixedPenaltyPreparation
 from ommx_openjij_adapter import OMMXOpenJijSAAdapter
 
-# Solve the problem via OpenJij and get the solution as ommx.v1.Solution
-solution = OMMXOpenJijSAAdapter.solve(
+# Choose the weight of the penalty method
+policy = OMMXOpenJijSAAdapter.recommended_preparation_policy()
+policy.fixed_penalty = FixedPenaltyPreparation.uniform_penalty_method_with_fixed_weight(
+    weight=1.6
+)
+
+# Convert the instance into a form OpenJij accepts
+instance.prepare(OMMXOpenJijSAAdapter.INPUT_CLASS, policy)
+
+# Solve the problem via OpenJij and get the solution as ommx.Solution
+solution = OMMXOpenJijSAAdapter.solve_without_preparation(
     instance,
     num_reads=100,
     num_sweeps=10,
-    uniform_penalty_weight=1.6,
 )
 ```
 
-Using `OMMXOpenJijSAAdapter`, you can easily convert an instance defined by `ommx.v1.Instance` to QUBO/HUBO format using the penalty method or log encoding, and solve it.
-Also, the obtained solution can be displayed as a `pandas.DataFrame` object using the {py:meth}`decision_variables_df <ommx.v1.Solution.decision_variables_df>` property:
+First, {py:meth}`OMMXOpenJijSAAdapter.recommended_preparation_policy <ommx_openjij_adapter.OMMXOpenJijSAAdapter.recommended_preparation_policy>` returns the recommended {py:class}`ommx.PreparationPolicy` for converting to the QUBO/HUBO form accepted by OpenJij.
+Because the recommended policy leaves the penalty weight unset and this instance has a constraint, we set a uniform weight of 1.6 on `policy.fixed_penalty` with {py:meth}`FixedPenaltyPreparation.uniform_penalty_method_with_fixed_weight <ommx.FixedPenaltyPreparation.uniform_penalty_method_with_fixed_weight>`.
+Next, we call {py:meth}`prepare <ommx.Instance.prepare>` to convert `instance` itself in place into QUBO/HUBO form using the penalty method and log encoding, among others.
+Then, {py:meth}`OMMXOpenJijSAAdapter.solve_without_preparation <ommx_openjij_adapter.OMMXOpenJijSAAdapter.solve_without_preparation>` runs simulated annealing on the converted instance and returns the best feasible sample as an {py:class}`ommx.Solution`.
+:::{tip}
+Because {py:meth}`prepare <ommx.Instance.prepare>` converts `instance` in place, make a copy with `copy.copy(instance)` before calling it if you want to reuse the instance, such as with a different penalty weight.
+:::
+
+Also, the obtained solution can be displayed as a `pandas.DataFrame` object using the {py:meth}`decision_variables_df <ommx.Solution.decision_variables_df>` method:
 
 ```{code-cell} ipython3
-df = solution.decision_variables_df
+df = solution.decision_variables_df()
 df[df["name"] == "x"][["name", "subscripts", "value"]]
 ```
 
 :::{note}
-Since `OMMXOpenJijSAAdapter` internally performs conversion to QUBO/HUBO format, decision variables may be added from the input instance or the objective function may be changed. Therefore, filtering elements using `pandas.DataFrame` as shown above is necessary.
+Converting to QUBO/HUBO format with {py:meth}`prepare <ommx.Instance.prepare>` adds decision variables to `instance` and changes its objective function.
+Therefore, filtering elements using `pandas.DataFrame` as shown above is necessary.
 :::
 
 +++
 
 :::{hint}
-The return value of `OMMXOpenJijSAAdapter.solve` is an `ommx.v1.Solution` object. For more details, please refer to [here](https://jij-inc.github.io/ommx/en/user_guide/solution.html).
+The return value of `OMMXOpenJijSAAdapter.solve_without_preparation` is an `ommx.Solution` object.
 :::

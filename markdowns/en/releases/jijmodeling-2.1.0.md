@@ -4,7 +4,7 @@ jupytext:
     extension: .md
     format_name: myst
     format_version: 0.13
-    jupytext_version: 1.19.6
+    jupytext_version: 1.19.8
 kernelspec:
   display_name: .venv
   language: python
@@ -104,4 +104,4 @@ Previously, exponentiation of summation symbols and addition/subtraction within 
 
 ## Other Changes
 
-- `Problem` now provides {py:attr}`Problem.name` and {py:attr}`Problem.sense` properties.
+- `Problem` now provides {py:attr}`Problem.name <jijmodeling.Problem.name>` and {py:attr}`Problem.sense <jijmodeling.Problem.sense>` properties.
