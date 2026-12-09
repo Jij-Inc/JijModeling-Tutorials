@@ -19,7 +19,7 @@ kernelspec:
 
 +++
 
-### 機能1
+### 機能 1
 
 +++
 
@@ -27,7 +27,39 @@ kernelspec:
 
 +++
 
-### バグ修正 1：ラムダ式の引数や `for` 節の一時変数が他の変数と衝突する問題の修正
+### バグ修正 1：シードを指定したランダムデータ生成の再現性の改善
+
+{py:meth}`Problem.generate_random_dataset <jijmodeling.Problem.generate_random_dataset>` と {py:meth}`Problem.generate_random_instance <jijmodeling.Problem.generate_random_instance>` で、同じシードを指定しても異なるデータが返されることがある問題を修正しました。
+生成される値は、プレースホルダーやカテゴリーラベルが内部で処理される順序に依存しており、この順序はモデルを構築するたびに変わることがありました。
+同じ `Problem` オブジェクトに対して繰り返し呼び出した場合は同じデータが返されていましたが、同じモデルを構築し直した場合や、同じスクリプトを別のプロセスで実行した場合には、異なる値が生成されることがありました。
+
+本リリースからは、モデルの定義・オプション・シードが同じであれば、常に同じデータが生成されます。
+
+```{code-cell} ipython3
+import jijmodeling as jm
+
+
+def build_problem():
+    problem = jm.Problem("problem")
+    A = problem.CategoryLabel("A")
+    B = problem.CategoryLabel("B")
+    problem.Float("cost_a", dict_keys=A)
+    problem.Float("cost_b", dict_keys=B)
+    return problem
+
+
+options = {"A": {"size": range(1, 5)}, "B": {"size": range(1, 5)}}
+datasets = [
+    build_problem().generate_random_dataset(seed=42, options=options)
+    for _ in range(10)
+]
+all(dataset == datasets[0] for dataset in datasets)
+```
+
+なお、同じシードであっても、以前のリリースとは異なる値が生成される場合があります。
+
+
+### バグ修正 2：ラムダ式の引数や `for` 節の一時変数が他の変数と衝突する問題の修正
 
 $\LaTeX$出力時等の変数の表示名の扱いが不十分だったために、ラムダ式の引数や内包表記の `for` 節の一時変数が定義済の決定変数・カテゴリーラベルなどと衝突してしまう問題を修正しました。
 この不具合は、カテゴリーラベルと添え字が同じ名前であったり、Protobuf で保存されたモデルをデシリアライズした場合、モデル自体は正しく動作しますが $\LaTeX$ 出力やエラー出力での表示がおかしくなる問題として発現していました。
@@ -61,7 +93,7 @@ deserialized.objective
 
 なお、以前のリリースでシリアライズした Protobuf では、一時変数の名前が保存されていないため、表示上は$i$ではなく$x1$などとなります。
 
-### バグ修正 2：内容が同じ数理モデルどうしを `jm.is_same` が異なると判定することがある問題の修正
+### バグ修正 3：内容が同じ数理モデルどうしを `jm.is_same` が異なると判定することがある問題の修正
 
 本質的に同一な二つの数理モデルを `jm.is_same` で比較した際、目的関数の設定方法によっては `False` が返ることがある問題を修正しました。
 
@@ -106,7 +138,7 @@ jm.is_same(deserialized, problem)
 
 また、`jm.is_same` は `description` を比較しないとドキュメントに記載されていますが、数理モデルや制約条件の `description` だけが異なる場合や、数理モデルに含まれるカテゴリーラベルの `description` だけが異なる場合に、`False` が返っており、こうした問題も併せて修正されています。
 
-### バグ修正 3：`shape` を一つの式で指定したプレースホルダーの `ndim` が常に 1 になる問題の修正
+### バグ修正 4：`shape` を一つの式で指定したプレースホルダーの `ndim` が常に 1 になる問題の修正
 
 `problem.Float` などでプレースホルダーを宣言する際、シェイプ全体を表す一つの式を `shape` に渡すと、式が表すシェイプの次元数によらず `ndim` が常に `1` になっていた問題を修正しました。
 

@@ -27,7 +27,39 @@ kernelspec:
 
 +++
 
-### Bugfix 1: Fix lambda parameters and temporary variables of `for` clauses clashing with other variables
+### Bugfix 1: Random data generation is now reproducible for a given seed
+
+Fixed an issue where {py:meth}`Problem.generate_random_dataset <jijmodeling.Problem.generate_random_dataset>` and {py:meth}`Problem.generate_random_instance <jijmodeling.Problem.generate_random_instance>` could return different data for the same seed.
+The generated values depended on the order in which placeholders and category labels were processed internally, and this order could change every time the model was built.
+Calling the method repeatedly on the same `Problem` object returned the same data, but building the same model again, or running the same script in a new process, could produce different values.
+
+Starting with this release, the same model definition, options, and seed always produce the same data.
+
+```{code-cell} ipython3
+import jijmodeling as jm
+
+
+def build_problem():
+    problem = jm.Problem("problem")
+    A = problem.CategoryLabel("A")
+    B = problem.CategoryLabel("B")
+    problem.Float("cost_a", dict_keys=A)
+    problem.Float("cost_b", dict_keys=B)
+    return problem
+
+
+options = {"A": {"size": range(1, 5)}, "B": {"size": range(1, 5)}}
+datasets = [
+    build_problem().generate_random_dataset(seed=42, options=options)
+    for _ in range(10)
+]
+all(dataset == datasets[0] for dataset in datasets)
+```
+
+Note that for a given seed, this release may generate different values than earlier releases did.
+
+
+### Bugfix 2: Fix lambda parameters and temporary variables of `for` clauses clashing with other variables
 
 Fixed an issue where lambda parameters and the temporary variables of `for` clauses in comprehensions clashed with already-defined decision variables, category labels, and so on, because the display names of variables were not handled well enough in $\LaTeX$ output and elsewhere.
 This issue appeared when, for example, a category label and an index had the same name, or when a model saved with Protobuf was deserialized: the model itself worked correctly, but it was displayed incorrectly in $\LaTeX$ output and in error output.
@@ -61,7 +93,7 @@ deserialized.objective
 
 Note that Protobuf data serialized by earlier releases does not contain the names of temporary variables, so such a variable is displayed as, for example, $x1$ instead of $i$.
 
-### Bugfix 2: Fix `jm.is_same` sometimes judging mathematical models with the same contents to be different
+### Bugfix 3: Fix `jm.is_same` sometimes judging mathematical models with the same contents to be different
 
 Fixed an issue where comparing two essentially identical mathematical models by `jm.is_same` could return `False`, depending on how their objective functions were set.
 
@@ -106,7 +138,7 @@ Note that `shape_spec` of a placeholder declared in this way now returns `None` 
 
 In addition, although `jm.is_same` is documented not to compare `description`, it returned `False` when mathematical models or constraints differed only in their `description`, or when mathematical models differed only in the `description` of a category label they contain; these issues have been fixed as well.
 
-### Bugfix 3: Fix `ndim` always being 1 for a placeholder whose `shape` is given as a single expression
+### Bugfix 4: Fix `ndim` always being 1 for a placeholder whose `shape` is given as a single expression
 
 Fixed an issue where declaring a placeholder (such as with `problem.Float`) by passing a single expression representing the entire shape to `shape` always resulted in `ndim` being `1`, regardless of the number of dimensions of the shape represented by the expression.
 
