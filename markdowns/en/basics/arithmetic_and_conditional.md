@@ -144,6 +144,7 @@ In addition to arithmetic operations, JijModeling expressions support elementary
 These functions can be applied to expressions regardless of whether they contain decision variables. Currently, however, compiling an instance results in an error if one of these functions is applied to an expression containing a decision variable.
 :::
 
+(comparison_exprs)=
 ## Comparison Operations
 
 ```{eval-rst}

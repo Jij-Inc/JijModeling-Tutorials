@@ -236,7 +236,7 @@ tsp_plain
 #### Array-to-array comparisons
 
 Another way to define a family of constraints is to use comparison expressions involving arrays or streams.
-As mentioned in {doc}`./expressions`, comparison expressions also support broadcasting.
+As mentioned in [Comparison Operations](#comparison_exprs) in {doc}`./arithmetic_and_conditional`, comparison expressions also support broadcasting.
 Specifically, the comparison expressions that can be used to construct constraints are those whose left and right sides are one of the following combinations:
 
 1. A stream and a scalar
