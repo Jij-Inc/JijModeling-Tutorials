@@ -147,7 +147,7 @@ Simply calling {py:meth}`Problem.Constraint() <jijmodeling.Problem.Constraint>` 
 :::{admonition} Removing constraints
 :class: important
 
-At present, there is no way to remove constraints from a model. In particular, note that you cannot "subtract" constraints from a model using the {py:func}`-= <jijmodeling.Problem.__isub__>` operator.
+At present, there is no way to remove constraints from a model. In particular, note that you cannot "subtract" constraints from a model using the {py:meth}`-= <jijmodeling.Problem.__isub__>` operator.
 :::
 
 +++
@@ -265,7 +265,7 @@ def tsp_array_comparison(problem: jm.DecoratedProblem):
 tsp_array_comparison
 ```
 
-Here, giving an `axis=i` argument to {py:meth}`Expression.sum() <jijmodeling.Expression.sum>` or {py:meth}`jm.sum() <jijmodeling.sum>` works the same way as {py:func}`numpy.sum`: rather than a single total sum, it returns an array of sums along that axis.
+Here, giving an `axis=i` argument to {py:meth}`Expression.sum() <jijmodeling.Expression.sum>` or {py:func}`jm.sum() <jijmodeling.sum>` works the same way as {py:func}`numpy.sum`: rather than a single total sum, it returns an array of sums along that axis.
 You can also pass multiple axes as a list.
 
 In the `one city` constraint above, {py:meth}`x.sum(axis=1) <jijmodeling.Expression.sum>` (0-indexed) sums along the second axis, which corresponds to cities, and produces an array representing the number of cities visited at each time.

@@ -189,7 +189,7 @@ In addition to compiling instances, {py:class}`~jijmodeling.Compiler` can evalua
 functions into OMMX {py:class}`~ommx.Function` objects via
 {py:meth}`~jijmodeling.Compiler.eval_function`, or compile individual constraints (without registering
 them on a Problem) into OMMX {py:class}`~ommx.Constraint` objects via
-{py:meth}`~jijmodeling.Compiler.eval_constraint`.
+{py:meth}`~jijmodeling.Compiler.eval_constraints`.
 Below is an example that evaluates a function expression using decision variables from `problem`:
 
 ```{code-cell} ipython3
@@ -197,7 +197,7 @@ x_ = problem.decision_vars["x"]
 compiler.eval_function(jm.sum(x_.roll(1) * x_) - 1)
 ```
 
-These `eval_function` and `eval_constraint` methods are useful for debugging, and can also be used to
+These `eval_function` and `eval_constraints` methods are useful for debugging, and can also be used to
 transform a compiled {py:class}`ommx.Instance`.
 
 Once created, a Compiler can be reused across multiple models that share placeholders and decision

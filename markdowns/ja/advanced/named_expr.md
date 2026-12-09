@@ -108,14 +108,14 @@ assert instance_named.constraints[ConstraintID(0)].function.almost_equal(
 ```
 
 :::{tip}
-数理モデルに登録されている {py:class}`~jijmodeling.NamedExpr` の一覧は、 {py:meth}`jijmodeling.Problem.named_exprs` で確認できます。
+数理モデルに登録されている {py:class}`~jijmodeling.NamedExpr` の一覧は、 {py:attr}`jijmodeling.Problem.named_exprs` で確認できます。
 :::
 
 +++
 
 ## インスタンスへの保存
 
-{py:class}`~jijmodeling.Problem.NamedExpr` の `save_in_ommx` 引数に `True` を設定することで、以下の条件を満たす場合に限り、その式を OMMX インスタンスに保存することができます。
+{py:meth}`~jijmodeling.Problem.NamedExpr` の `save_in_ommx` 引数に `True` を設定することで、以下の条件を満たす場合に限り、その式を OMMX インスタンスに保存することができます。
 
 1. 取りうる値がスカラーである式
 2. 取りうる値がスカラーである式の配列

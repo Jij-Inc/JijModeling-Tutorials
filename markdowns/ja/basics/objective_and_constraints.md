@@ -147,7 +147,7 @@ knapsack_problem
 :::{admonition} 制約条件の削除
 :class: important
 
-現時点において、モデルから制約条件を削除する方法は提供されていません。特に、{py:func}`-= <jijmodeling.Problem.__isub__>` 演算子を使ってモデルから制約条件を「引く」ことはできませんので注意してください。
+現時点において、モデルから制約条件を削除する方法は提供されていません。特に、{py:meth}`-= <jijmodeling.Problem.__isub__>` 演算子を使ってモデルから制約条件を「引く」ことはできませんので注意してください。
 :::
 
 +++
@@ -262,7 +262,7 @@ def tsp_array_comparison(problem: jm.DecoratedProblem):
 tsp_array_comparison
 ```
 
-ここで、{py:meth}`Expression.sum() <jijmodeling.Expression.sum>` や {py:meth}`jm.sum() <jijmodeling.sum>` メソッドに `axis=i` 引数を与えると、NumPy の {py:func}`numpy.sum` 関数と同様に、単純な総和ではなく、その軸に沿った和を計算した配列を返します（複数の軸をリストとして指定することもできます）。
+ここで、{py:meth}`Expression.sum() <jijmodeling.Expression.sum>` や {py:func}`jm.sum() <jijmodeling.sum>` メソッドに `axis=i` 引数を与えると、NumPy の {py:func}`numpy.sum` 関数と同様に、単純な総和ではなく、その軸に沿った和を計算した配列を返します（複数の軸をリストとして指定することもできます）。
 
 このため、上の例の `one-city` では {py:meth}`x.sum(axis=1) <jijmodeling.Expression.sum>` は（$0$起点なので）都市を表す$2$番目の軸に沿って和を取り、各時刻に訪問される都市の数を表す配列を計算させています。
 実際に型を推論させてみると、一次元配列になっているのがわかります。

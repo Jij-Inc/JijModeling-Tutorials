@@ -108,14 +108,14 @@ assert instance_named.constraints[ConstraintID(0)].function.almost_equal(
 ```
 
 :::{tip}
-You can inspect the list of {py:class}`~jijmodeling.NamedExpr` objects registered in a model using {py:meth}`jijmodeling.Problem.named_exprs`.
+You can inspect the list of {py:class}`~jijmodeling.NamedExpr` objects registered in a model using {py:attr}`jijmodeling.Problem.named_exprs`.
 :::
 
 +++
 
 ## Saving in Instances
 
-By setting the `save_in_ommx` argument of {py:class}`~jijmodeling.Problem.NamedExpr` to `True`, you can save an expression in an OMMX instance only when it satisfies one of the following conditions:
+By setting the `save_in_ommx` argument of {py:meth}`~jijmodeling.Problem.NamedExpr` to `True`, you can save an expression in an OMMX instance only when it satisfies one of the following conditions:
 
 1. An expression whose possible values are scalars
 2. An array of expressions whose possible values are scalars
