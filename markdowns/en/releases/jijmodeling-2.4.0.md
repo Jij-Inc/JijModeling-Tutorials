@@ -4,7 +4,7 @@ jupytext:
     extension: .md
     format_name: myst
     format_version: 0.13
-    jupytext_version: 1.19.6
+    jupytext_version: 1.19.8
 kernelspec:
   display_name: .venv
   language: python
@@ -284,4 +284,4 @@ problem.infer(x.sum())
 
 - Relaxed version bounds to allow installation on any Python 3 version from Python 3.11 onwards.
 - Error messages for invalid comprehensions used with the Decorator API in `sum` and similar constructs now report the specific location in the source code.
-- {py:meth}`Problem.used_placeholders <jijmodeling.Problem.used_placeholders>` has been deprecated because its purpose is unclear, and {py:class}`~jijmodeling.Compiler` also requires values for all placeholders. Use {py:meth}`Problem.placeholders <jijmodeling.Problem.placeholders>` instead.
+- {py:attr}`Problem.used_placeholders <jijmodeling.Problem.used_placeholders>` has been deprecated because its purpose is unclear, and {py:class}`~jijmodeling.Compiler` also requires values for all placeholders. Use {py:attr}`Problem.placeholders <jijmodeling.Problem.placeholders>` instead.

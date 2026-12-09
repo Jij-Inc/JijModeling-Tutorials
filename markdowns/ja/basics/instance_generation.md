@@ -4,7 +4,7 @@ jupytext:
     extension: .md
     format_name: myst
     format_version: 0.13
-    jupytext_version: 1.19.6
+    jupytext_version: 1.19.8
 kernelspec:
   display_name: .venv
   language: python
@@ -101,19 +101,47 @@ instance_data = {"N": N_data, "W": W_data, "v": v_data, "w": w_data, "s": s_data
 一番簡単な方法は、{py:meth}`Problem.eval() <jijmodeling.Problem.eval>` メソッドを使う方法です：
 
 ```{code-cell} ipython3
+from ommx import ConstraintID
+
 instance1 = problem.eval(instance_data)
-instance1.constraints_df
 ```
 
+まず、こうして生成されたインスタンスの決定変数一覧を取得してみましょう。
+
 ```{code-cell} ipython3
-instance1.decision_variables_df
+instance1.decision_variables_df()
 ```
+
+続いて、制約条件の一覧を確認してみましょう。
+制約条件一覧を pandas の `DataFrame` として取得する {py:meth}`ommx.Instance.constraints_df` メソッドでは、一覧表示する制約の種類を必須のキーワード引数 `kind`（{py:class}`ommx.ConstraintKind`）で指定します。
+これは、制約の種類により表を構成する列が異なり、1 つの表にはまとめられないためです。
+`ConstraintKind.Regular` は通常の等式・不等式制約を表し、ほかに特殊制約として `ConstraintKind.OneHot` や `ConstraintKind.Sos1` などがあります（具体的な種類は {py:class}`OMMX の API Reference <ommx.ConstraintKind>` を参照してください）。
+インスタンスで有効化されている制約の種類は {py:attr}`active_constraint_kinds <ommx.Instance.active_constraint_kinds>` により取得できるので、それを用いて種類別に一覧を表示してみましょう。
+
+```{code-cell} ipython3
+for kind in instance1.active_constraint_kinds:
+    print(repr(kind))
+    display(instance1.constraints_df(kind=kind))
+```
+
+ここでは通常の不等式制約条件のみだったことがわかります。
+
+:::{tip}
+OMMX のインスタンスから決定変数や制約の一覧を取得する方法は 2 つあり、用途に応じて使い分けます。
+
+- Jupyter で表として表示したり pandas で加工したりしたい場合は、{py:meth}`decision_variables_df <ommx.Instance.decision_variables_df>` や {py:meth}`constraints_df <ommx.Instance.constraints_df>` で `pandas.DataFrame` として取得します。制約の場合は、上述の通り `kind` により取得したい制約の種類を指定する必要があります。
+- 決定変数や制約をプログラムで処理したい場合は、{py:attr}`decision_variables <ommx.Instance.decision_variables>` や {py:attr}`constraints <ommx.Instance.constraints>` プロパティを使います。制約については、`kind` を指定せずにすべての種類の制約を辞書のような {py:class}`ommx.ConstraintCollection`（キーは制約の ID、値は種類ごとに異なるクラスのオブジェクト）として取得でき、クラスで場合分けして扱えます。
+
+この使い分けは {py:class}`ommx.Solution` や {py:class}`ommx.SampleSet` でも同様です。
+:::
+
+最後に目的関数を確認してみましょう。
 
 ```{code-cell} ipython3
 instance1.objective
 ```
 
-これは実際には {py:meth}`Compiler.from_problem() <jijmodeling.Compiler.from_problem>` メソッドと {py:meth}`Compiler.eval_problem() <jijmodeling.Compiler.eval_problem>` メソッドを呼び出しており、以下のように書くのと同値です：
+{py:meth}`Problem.eval() <jijmodeling.Problem.eval>` は実際には {py:meth}`Compiler.from_problem() <jijmodeling.Compiler.from_problem>` メソッドと {py:meth}`Compiler.eval_problem() <jijmodeling.Compiler.eval_problem>` メソッドを内部で呼び出しており、上記の `instance1` の生成は以下のように書くのと同値です：
 
 ```{code-cell} ipython3
 compiler = jm.Compiler.from_problem(problem, instance_data)
@@ -122,8 +150,10 @@ instance2 = compiler.eval_problem(problem)
 assert instance1.objective.almost_equal(instance2.objective)
 assert len(instance1.constraints) == 1
 assert len(instance2.constraints) == 1
-assert instance2.constraints[0].equality == instance1.constraints[0].equality
-assert instance2.constraints[0].function == instance1.constraints[0].function
+constraint1 = instance1.constraints[ConstraintID(0)]
+constraint2 = instance2.constraints[ConstraintID(0)]
+assert constraint2.equality == constraint1.equality
+assert constraint2.function.almost_equal(constraint1.function)
 ```
 
 :::{admonition} 何故問題を二回渡す必要があるのか？
@@ -144,7 +174,7 @@ assert instance2.constraints[0].function == instance1.constraints[0].function
 
 単純に {py:class}`~jijmodeling.Problem` をインスタンスにコンパイルするだけであれば {py:meth}`Problem.eval() <jijmodeling.Problem.eval>` メソッドを使うのが手軽ですが、 {py:class}`~jijmodeling.Compiler` オブジェクトは {py:meth}`~jijmodeling.Compiler.get_constraint_id_by_name` や {py:meth}`~jijmodeling.Compiler.get_decision_variable_by_name` メソッドなどを使ってモデルの制約条件や決定変数の OMMX 側での ID の情報を取得することもできます。
 
-また、{py:class}`~jijmodeling.Compiler` はインスタンスへのコンパイル以外にも、以下のように {py:meth}`~jijmodeling.Compiler.eval_function` メソッドで個別のスカラー関数式を OMMX の {py:class}`~ommx.v1.Function` オブジェクトに評価したり、{py:meth}`~jijmodeling.Compiler.eval_constraint` により個別の制約条件を（Problem に登録せずに）OMMX の {py:class}`~ommx.v1.Constraint` オブジェクトに評価したりすることもできます。
+また、{py:class}`~jijmodeling.Compiler` はインスタンスへのコンパイル以外にも、以下のように {py:meth}`~jijmodeling.Compiler.eval_function` メソッドで個別のスカラー関数式を OMMX の {py:class}`~ommx.Function` オブジェクトに評価したり、{py:meth}`~jijmodeling.Compiler.eval_constraints` により個別の制約条件を（Problem に登録せずに）OMMX の {py:class}`~ommx.Constraint` オブジェクトに評価したりすることもできます。
 以下は `problem` 問題の決定変数を使った関数式を評価している例です：
 
 ```{code-cell} ipython3
@@ -152,7 +182,7 @@ x_ = problem.decision_vars["x"]
 compiler.eval_function(jm.sum(x_.roll(1) * x_) - 1)
 ```
 
-{py:meth}`eval_function <jijmodeling.Compiler.eval_function>` や {py:meth}`eval_constraint <jijmodeling.Compiler.eval_constraint>` メソッドはデバッグに使える他、コンパイル後の {py:class}`ommx.v1.Instance` を変形する用途などに利用できます。
+{py:meth}`eval_function <jijmodeling.Compiler.eval_function>` や {py:meth}`eval_constraints <jijmodeling.Compiler.eval_constraints>` メソッドはデバッグに使える他、コンパイル後の {py:class}`ommx.Instance` を変形する用途などに利用できます。
 
 また、一度作成した Compiler は、プレースホルダーと決定変数を共有する複数のモデルに対して使い回すことができ、**決定変数や制約条件の ID の対応関係も保存**されます。
 この機能は、同じパラメーターを持ちつつ制約条件や目的関数を変化させた複数のモデルを同時にコンパイルし、結果を比較する用途などに便利です。
@@ -162,9 +192,9 @@ ID の対応関係を保持したい場合、単一の {py:class}`~jijmodeling.C
 :::{admonition} OMMX SDK を用いた問題の変形
 :class: tip
 
-OMMX SDK にはコンパイル後の {py:class}`~ommx.v1.Instance` オブジェクトを変形するための様々な機能が用意されています。
-たとえば、決定変数の値を固定したり、{py:meth}`ommx.v1.Instance.to_qubo` メソッドなどを使ってペナルティ法を用いて制約つき問題を制約なしの QUBO 問題へと変換したり、といったことが可能です。
-こういった機能の詳細については [OMMX の公式ドキュメント](https://jij-inc.github.io/ommx/ja/)を御覧ください。
+OMMX SDK にはコンパイル後の {py:class}`~ommx.Instance` オブジェクトを変形するための様々な機能が用意されています。
+たとえば、決定変数の値を固定したり、{py:meth}`ommx.Instance.to_qubo` メソッドなどを使ってペナルティ法を用いて制約つき問題を制約なしの QUBO 問題へと変換したり、といったことが可能です。
+こういった機能の詳細については [OMMX の公式ドキュメント](https://jij-inc-ommx.readthedocs-hosted.com/ja/latest/)を御覧ください。
 :::
 
 ### {py:meth}`eval <jijmodeling.Problem.eval>` や {py:meth}`eval_problem <jijmodeling.Compiler.eval_problem>` のオプション
@@ -172,7 +202,7 @@ OMMX SDK にはコンパイル後の {py:class}`~ommx.v1.Instance` オブジェ�
 {py:meth}`Problem.eval() <jijmodeling.Problem.eval>` や {py:meth}`Compiler.eval_problem() <jijmodeling.Compiler.eval_problem>` メソッドは、どちらも以下の共通のキーワード限定引数を渡すことで挙動を制御できるようになっています：
 
 `prune_unused_vars: bool`
-:    `True` に設定すると、デフォルトでは目的関数や制約条件に現れる決定変数のみが {py:class}`~ommx.v1.Instance` に登録されるようになります。
+:    `True` に設定すると、デフォルトでは目的関数や制約条件に現れる決定変数のみが {py:class}`~ommx.Instance` に登録されるようになります。
      デフォルト値は `False` であり、モデル中に現れない決定変数も登録されるようになっています。
 
 `constraint_detection: Optional[ConstraintDetectionConfig | bool] = None`
@@ -189,21 +219,21 @@ OMMX インスタンスが得られたら、あとは OMMX Adapter を使って�
 ```{code-cell} ipython3
 from ommx_pyscipopt_adapter import OMMXPySCIPOptAdapter
 
-# SCIPを介して問題を解き、ommx.v1.Solutionとして解を取得
+# SCIPを介して問題を解き、ommx.Solutionとして解を取得
 solution = OMMXPySCIPOptAdapter.solve(instance1)
 
 print(f"目的関数の最適値: {solution.objective}")
 
-solution.decision_variables_df[["name", "subscripts", "value"]]
+solution.decision_variables_df()[["name", "subscripts", "value"]]
 ```
 
-OMMX Adapter の詳しい利用方法については、{external+ommx_doc:doc}`OMMX のユーザーガイド <introduction>`を参照してください。
-また、SCIP だけでなく{external+ommx_doc:doc}`さまざまなソルバーに対する OMMX Adapter <user_guide/supported_ommx_adapters>`が用意されており、同様の手順で利用することができます。
+OMMX Adapter の詳しい利用方法については、OMMX ドキュメントの {external+ommx_doc:doc}`book/transform_and_solve` の章を参照してください。
+また、SCIP だけでなく{external+ommx_doc:doc}`さまざまなソルバーに対する OMMX Adapter <api/adapters>`が用意されており、同様の手順で利用することができます。
 
-:::{admonition} OMMX SDK の名寄せ機能は決定変数や制約の辞書に未対応
+:::{admonition} OMMX SDK の名寄せ機能は文字列キーでの参照に未対応
 :class: important
 
-OMMX SDK の {py:class}`~ommx.v1.Solution` オブジェクトには、決定変数や制約の値を名前から名寄せする {py:meth}`~ommx.v1.Solution.extract_decision_variables` や {py:meth}`~ommx.v1.Solution.extract_constraints` メソッドが用意されています。
-これらは現時点で文字列を添え字とする決定変数や制約には対応していないため、辞書やカテゴリーラベルを使ったモデルの `Solution` に対して呼び出すとエラーになってしまいます。
-こうした場合は、JijModeling の {py:meth}`Compiler.get_constraint_id_by_name() <jijmodeling.Compiler.get_constraint_id_by_name>`  や {py:meth}`Compiler.get_decision_variable_by_name() <jijmodeling.Compiler.get_decision_variable_by_name>` メソッドを呼び出してコンパイラから ID との対応を取得し、その ID を {py:meth}`ommx.v1.Solution.get_constraint_value` や {py:meth}`ommx.v1.Solution.get_decision_variable_by_id` メソッドに渡して値を取得するようにしてください。
+OMMX SDK の {py:class}`~ommx.Solution` オブジェクトには、決定変数の値や制約の違反量を名前から名寄せする {py:meth}`~ommx.Solution.extract_decision_variables` や {py:meth}`~ommx.Solution.extract_constraints` メソッドが用意されています。
+しかし、これらのメソッドが返す辞書のキーは整数のタプルであり、辞書やカテゴリーラベルを使ったモデルで指定した文字列キーではないため、モデルの文字列キーで値を参照することはできません。
+モデルのキーを使って値を取得したい場合は、JijModeling の {py:meth}`Compiler.get_constraint_id_by_name() <jijmodeling.Compiler.get_constraint_id_by_name>` や {py:meth}`Compiler.get_decision_variable_by_name() <jijmodeling.Compiler.get_decision_variable_by_name>` メソッドを呼び出してコンパイラから ID との対応を取得し、その ID を {py:meth}`ommx.Solution.get_constraint_value` や {py:meth}`ommx.Solution.get_decision_variable_by_id` メソッドに渡して値を取得するようにしてください。
 :::

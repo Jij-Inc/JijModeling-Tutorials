@@ -4,7 +4,7 @@ jupytext:
     extension: .md
     format_name: myst
     format_version: 0.13
-    jupytext_version: 1.19.6
+    jupytext_version: 1.19.8
 kernelspec:
   display_name: .venv
   language: python
@@ -169,7 +169,7 @@ from ommx_pyscipopt_adapter import OMMXPySCIPOptAdapter
 instance = problem.eval(instance_data)
 solution = OMMXPySCIPOptAdapter.solve(instance)
 
-solution.decision_variables_df
+solution.decision_variables_df()
 ```
 
 ## Representing irregular arrays
