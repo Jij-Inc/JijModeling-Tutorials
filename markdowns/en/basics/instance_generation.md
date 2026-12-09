@@ -106,27 +106,38 @@ The simplest way is to use the {py:meth}`Problem.eval() <jijmodeling.Problem.eva
 from ommx import ConstraintID
 
 instance1 = problem.eval(instance_data)
+```
+
+First, let's retrieve the list of decision variables in the generated instance.
+
+```{code-cell} ipython3
+instance1.decision_variables_df()
+```
+
+Next, let's check the list of constraints.
+The {py:meth}`ommx.Instance.constraints_df` method, which retrieves constraints as a pandas `DataFrame`, takes a required keyword argument `kind` ({py:class}`ommx.ConstraintKind`) to select the kind of constraints to list.
+This is because the table columns differ by constraint kind, so the constraints cannot be combined into a single table.
+`ConstraintKind.Regular` represents ordinary equality and inequality constraints, and there are also special constraints such as `ConstraintKind.OneHot` and `ConstraintKind.Sos1` (see the {py:class}`OMMX API Reference <ommx.ConstraintKind>` for the available kinds).
+You can get the kinds of active constraints in the instance from {py:attr}`active_constraint_kinds <ommx.Instance.active_constraint_kinds>`, so let's use it to display the table for each kind.
+
+```{code-cell} ipython3
 for kind in instance1.active_constraint_kinds:
     print(repr(kind))
     display(instance1.constraints_df(kind=kind))
 ```
 
-The {py:meth}`ommx.Instance.constraints_df` method takes a required keyword argument `kind` ({py:class}`ommx.ConstraintKind`) to select the kind of constraints to list.
-`ConstraintKind.Regular` represents ordinary equality and inequality constraints, and there are also special constraints such as `ConstraintKind.OneHot` and `ConstraintKind.Sos1` (see the {py:class}`OMMX API Reference <ommx.ConstraintKind>` for the available kinds).
-Because the table columns, including the ID column, differ by kind, the constraints are not combined into a single table; instead, the cell above gets the kinds with active constraints from {py:attr}`active_constraint_kinds <ommx.Instance.active_constraint_kinds>` and displays the table for each kind.
+Here we can see that there are only ordinary inequality constraints.
 
 :::{tip}
-There are two ways to retrieve constraints from an OMMX instance, depending on your use case:
+There are two ways to retrieve decision variables and constraints from an OMMX instance, depending on your use case:
 
-- To display constraints as a table or manipulate them with pandas, use {py:meth}`constraints_df <ommx.Instance.constraints_df>` to retrieve constraints of a specified kind as a `pandas.DataFrame`.
-- To process constraints programmatically, use the {py:attr}`constraints <ommx.Instance.constraints>` property. Without specifying `kind`, it returns all kinds of constraints as a dictionary-like {py:class}`ommx.ConstraintCollection` (mapping constraint IDs to objects whose class varies by kind), so you can branch on each object's class.
+- To display them as a table in Jupyter or manipulate them with pandas, use {py:meth}`decision_variables_df <ommx.Instance.decision_variables_df>` or {py:meth}`constraints_df <ommx.Instance.constraints_df>` to retrieve them as a `pandas.DataFrame`. For constraints, as noted above, you must specify the kind of constraints to retrieve via `kind`.
+- To process decision variables or constraints programmatically, use the {py:attr}`decision_variables <ommx.Instance.decision_variables>` or {py:attr}`constraints <ommx.Instance.constraints>` property. For constraints, without specifying `kind`, you can retrieve all kinds of constraints as a dictionary-like {py:class}`ommx.ConstraintCollection` (mapping constraint IDs to objects whose class varies by kind), so you can branch on each object's class.
 
 The same distinction applies to {py:class}`ommx.Solution` and {py:class}`ommx.SampleSet`.
 :::
 
-```{code-cell} ipython3
-instance1.decision_variables_df()
-```
+Finally, let's check the objective function.
 
 ```{code-cell} ipython3
 instance1.objective

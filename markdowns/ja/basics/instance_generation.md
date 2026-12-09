@@ -104,27 +104,38 @@ instance_data = {"N": N_data, "W": W_data, "v": v_data, "w": w_data, "s": s_data
 from ommx import ConstraintID
 
 instance1 = problem.eval(instance_data)
+```
+
+まず、こうして生成されたインスタンスの決定変数一覧を取得してみましょう。
+
+```{code-cell} ipython3
+instance1.decision_variables_df()
+```
+
+続いて、制約条件の一覧を確認してみましょう。
+制約条件一覧を pandas の `DataFrame` として取得する {py:meth}`ommx.Instance.constraints_df` メソッドでは、一覧表示する制約の種類を必須のキーワード引数 `kind`（{py:class}`ommx.ConstraintKind`）で指定します。
+これは、制約の種類により表を構成する列が異なり、1 つの表にはまとめられないためです。
+`ConstraintKind.Regular` は通常の等式・不等式制約を表し、ほかに特殊制約として `ConstraintKind.OneHot` や `ConstraintKind.Sos1` などがあります（具体的な種類は {py:class}`OMMX の API Reference <ommx.ConstraintKind>` を参照してください）。
+インスタンスに含まれる有効な制約の種類は {py:attr}`active_constraint_kinds <ommx.Instance.active_constraint_kinds>` により取得できるので、それを用いて種類別に一覧を表示してみましょう。
+
+```{code-cell} ipython3
 for kind in instance1.active_constraint_kinds:
     print(repr(kind))
     display(instance1.constraints_df(kind=kind))
 ```
 
-{py:meth}`ommx.Instance.constraints_df` メソッドでは、一覧表示する制約の種類を必須のキーワード引数 `kind`（{py:class}`ommx.ConstraintKind`）で指定します。
-`ConstraintKind.Regular` は通常の等式・不等式制約を表し、ほかに特殊制約として `ConstraintKind.OneHot` や `ConstraintKind.Sos1` などがあります（具体的な種類は {py:class}`OMMX の API Reference <ommx.ConstraintKind>` を参照してください）。
-ID 列をはじめ表の列構成は種類ごとに異なるため、制約は 1 つの表にはまとまらず、上のセルでは {py:attr}`active_constraint_kinds <ommx.Instance.active_constraint_kinds>` から有効な制約がある種類を取得し、それぞれの表を表示しています。
+ここでは通常の不等式制約条件のみだったことがわかります。
 
 :::{tip}
-OMMX のインスタンスから制約を取り出す方法は 2 つあり、用途に応じて使い分けます。
+OMMX のインスタンスから決定変数や制約の一覧を取得する方法は 2 つあり、用途に応じて使い分けます。
 
-- 表として表示したり pandas で加工したりしたい場合は、{py:meth}`constraints_df <ommx.Instance.constraints_df>` で指定した種類の制約を `pandas.DataFrame` として取得します。
-- 制約をプログラムで処理したい場合は、{py:attr}`constraints <ommx.Instance.constraints>` プロパティを使います。`kind` を指定せずにすべての種類の制約を辞書のような {py:class}`ommx.ConstraintCollection`（キーは制約の ID、値は種類ごとに異なるクラスのオブジェクト）として取得でき、クラスで場合分けして扱えます。
+- Jupyter で表として表示したり pandas で加工したりしたい場合は、{py:meth}`decision_variables_df <ommx.Instance.decision_variables_df>` や {py:meth}`constraints_df <ommx.Instance.constraints_df>` で `pandas.DataFrame` として取得します。制約の場合は、上述の通り `kind` により取得したい制約の種類を指定する必要があります。
+- 決定変数や制約をプログラムで処理したい場合は、{py:attr}`decision_variables <ommx.Instance.decision_variables>` や {py:attr}`constraints <ommx.Instance.constraints>` プロパティを使います。制約については、`kind` を指定せずにすべての種類の制約を辞書のような {py:class}`ommx.ConstraintCollection`（キーは制約の ID、値は種類ごとに異なるクラスのオブジェクト）として取得でき、クラスで場合分けして扱えます。
 
 この使い分けは {py:class}`ommx.Solution` や {py:class}`ommx.SampleSet` でも同様です。
 :::
 
-```{code-cell} ipython3
-instance1.decision_variables_df()
-```
+最後に目的関数を確認してみましょう。
 
 ```{code-cell} ipython3
 instance1.objective
