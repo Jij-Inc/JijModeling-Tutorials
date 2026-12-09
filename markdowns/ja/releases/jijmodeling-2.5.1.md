@@ -4,7 +4,7 @@ jupytext:
     extension: .md
     format_name: myst
     format_version: 0.13
-    jupytext_version: 1.19.6
+    jupytext_version: 1.19.8
 kernelspec:
   display_name: .venv
   language: python
@@ -127,7 +127,7 @@ problem
 ```
 
 また、グラフの頂点にラベルを用いる場合を想定して、{py:class}`~jijmodeling.CategoryLabel` をそのまま `dtype` として指定することもできるようになりました。
-以下の例は、ラベルが頂点として使われるグラフの上で（{py:meth}`Problem.Graph` を用いて）同じ問題を定義するものです。
+以下の例は、ラベルが頂点として使われるグラフの上で（{py:meth}`Problem.Graph() <jijmodeling.Problem.Graph>` を用いて）同じ問題を定義するものです。
 
 ```{code-cell} ipython3
 problem = jm.Problem("max cut on a labeled graph", sense=jm.ProblemSense.MAXIMIZE)

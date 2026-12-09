@@ -4,7 +4,7 @@ jupytext:
     extension: .md
     format_name: myst
     format_version: 0.13
-    jupytext_version: 1.19.6
+    jupytext_version: 1.19.8
 kernelspec:
   display_name: .venv
   language: python
@@ -143,6 +143,8 @@ tsp_problem
 Let's compile this into OMMX instance with random data!
 
 ```{code-cell} ipython3
+from ommx import ConstraintID
+
 num_cities = 5
 np.random.seed(42)
 xs = np.random.rand(num_cities)
@@ -153,7 +155,9 @@ dist = np.sqrt((XX- XX_T)**2 + (YY-YY_T)**2)
 instance_data = {"N": num_cities, "d": dist}
 
 instance = tsp_problem.eval(instance_data)
-instance.constraints_df
+for kind in instance.active_constraint_kinds:
+    print(repr(kind))
+    display(instance.constraints_df(kind=kind))
 ```
 
 ```{code-cell} ipython3
@@ -166,10 +170,10 @@ instance.objective
 compiler = jm.Compiler.from_problem(tsp_problem, instance_data)
 instance_2 = compiler.eval_problem(tsp_problem)
 assert instance.objective.almost_equal(instance_2.objective)
-assert all(instance.constraints[i].function.almost_equal(instance_2.constraints[i].function) for i in range(5))
+assert all(instance.constraints[ConstraintID(i)].function.almost_equal(instance_2.constraints[ConstraintID(i)].function) for i in range(5))
 ```
 
-... and now you can solve as before via [OMMX Adapters](https://jij-inc.github.io/ommx/en/user_guide/supported_ommx_adapters.html)!
+... and now you can solve as before via [OMMX Adapters](https://jij-inc-ommx.readthedocs-hosted.com/en/latest/api/adapters.html)!
 
 +++
 
@@ -433,8 +437,8 @@ Please use the corresponding feature in OMMX.
 
 For migration to OMMX, see the following OMMX official documentations:
 
-- [Downloading a MIPLIB Instance](https://jij-inc.github.io/ommx/en/tutorial/download_miplib_instance.html)
-- [Downloading a QPLIB Instance](https://jij-inc.github.io/ommx/en/tutorial/download_qplib_instance.html)
+- [Downloading a MIPLIB Instance](https://jij-inc-ommx.readthedocs-hosted.com/en/latest/autoapi/ommx/dataset/index.html#ommx.dataset.miplib2017)
+- [Downloading a QPLIB Instance](https://jij-inc-ommx.readthedocs-hosted.com/en/latest/autoapi/ommx/dataset/index.html#ommx.dataset.qplib)
 
 (jijmodeling-2-decorator-api-by-examples)=
 ## JijModeling 2 (Decorator API) by Examples

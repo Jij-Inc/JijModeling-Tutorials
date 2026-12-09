@@ -4,7 +4,7 @@ jupytext:
     extension: .md
     format_name: myst
     format_version: 0.13
-    jupytext_version: 1.19.6
+    jupytext_version: 1.19.8
 kernelspec:
   display_name: .venv
   language: python
@@ -147,7 +147,7 @@ knapsack_problem
 :::{admonition} 制約条件の削除
 :class: important
 
-現時点において、モデルから制約条件を削除する方法は提供されていません。特に、{py:func}`-= <jijmodeling.Problem.__isub__>` 演算子を使ってモデルから制約条件を「引く」ことはできませんので注意してください。
+現時点において、モデルから制約条件を削除する方法は提供されていません。特に、{py:meth}`-= <jijmodeling.Problem.__isub__>` 演算子を使ってモデルから制約条件を「引く」ことはできませんので注意してください。
 :::
 
 +++
@@ -233,7 +233,7 @@ tsp_plain
 #### 配列同士の比較
 
 もう一つの方法は、配列やストリームの間の比較式を用いて制約条件の族を定義する方法です。
-{doc}`./expressions` で触れたように、比較式にもブロードキャストを用いることができます。
+「[比較式](#comparison_exprs)」の節で触れたように、比較式にもブロードキャストを用いることができます。
 具体的には、制約条件の構築に使える比較式は、両辺が以下の組み合わせのものです：
 
 1. ストリームとスカラーの比較
@@ -262,7 +262,7 @@ def tsp_array_comparison(problem: jm.DecoratedProblem):
 tsp_array_comparison
 ```
 
-ここで、{py:meth}`Expression.sum() <jijmodeling.Expression.sum>` や {py:meth}`jm.sum() <jijmodeling.sum>` メソッドに `axis=i` 引数を与えると、NumPy の {py:func}`numpy.sum` 関数と同様に、単純な総和ではなく、その軸に沿った和を計算した配列を返します（複数の軸をリストとして指定することもできます）。
+ここで、{py:meth}`Expression.sum() <jijmodeling.Expression.sum>` や {py:func}`jm.sum() <jijmodeling.sum>` メソッドに `axis=i` 引数を与えると、NumPy の {py:func}`numpy.sum` 関数と同様に、単純な総和ではなく、その軸に沿った和を計算した配列を返します（複数の軸をリストとして指定することもできます）。
 
 このため、上の例の `one-city` では {py:meth}`x.sum(axis=1) <jijmodeling.Expression.sum>` は（$0$起点なので）都市を表す$2$番目の軸に沿って和を取り、各時刻に訪問される都市の数を表す配列を計算させています。
 実際に型を推論させてみると、一次元配列になっているのがわかります。
@@ -303,7 +303,9 @@ problem
 
 ```{code-cell} ipython3
 instance_ok = problem.eval({"N": [0, 2, 4], "M": [1, 3, 5]})
-instance_ok.constraints_df
+for kind in instance_ok.active_constraint_kinds:
+    print(repr(kind))
+    display(instance_ok.constraints_df(kind=kind))
 ```
 
 +++ {"vscode": {"languageId": "bat"}}

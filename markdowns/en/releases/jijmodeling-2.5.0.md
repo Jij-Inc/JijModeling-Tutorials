@@ -4,7 +4,7 @@ jupytext:
     extension: .md
     format_name: myst
     format_version: 0.13
-    jupytext_version: 1.19.6
+    jupytext_version: 1.19.8
 kernelspec:
   display_name: .venv
   language: python
@@ -132,7 +132,7 @@ problem
 ```
 
 When the vertices of a graph are named rather than indexed, a {py:class}`~jijmodeling.CategoryLabel` can now be used directly as the `dtype`.
-Here is the same problem, written with {py:meth}`Problem.Graph`, but on a graph whose vertices are identified by labels rather than integer indices:
+Here is the same problem, written with {py:meth}`Problem.Graph() <jijmodeling.Problem.Graph>`, but on a graph whose vertices are identified by labels rather than integer indices:
 
 ```{code-cell} ipython3
 problem = jm.Problem("max cut on a labeled graph", sense=jm.ProblemSense.MAXIMIZE)

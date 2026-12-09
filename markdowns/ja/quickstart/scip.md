@@ -4,7 +4,7 @@ jupytext:
     extension: .md
     format_name: myst
     format_version: 0.13
-    jupytext_version: 1.19.6
+    jupytext_version: 1.19.8
 kernelspec:
   display_name: .venv
   language: python
@@ -133,7 +133,7 @@ instance = knapsack_problem.eval(instance_data)
 ```
 
 :::{hint}
-{py:meth}`Problem.eval <jijmodeling.Problem.eval>` の返却値は {py:class}`ommx.v1.Instance` オブジェクトです。詳しくは{doc}`../basics/instance_generation` や {external+ommx_doc:doc}`user_guide/instance` を参照してください。
+{py:meth}`Problem.eval <jijmodeling.Problem.eval>` の返却値は {py:class}`ommx.Instance` オブジェクトです。詳しくは{doc}`../basics/instance_generation` を参照してください。
 :::
 
 +++
@@ -145,18 +145,18 @@ instance = knapsack_problem.eval(instance_data)
 ```{code-cell} ipython3
 from ommx_pyscipopt_adapter import OMMXPySCIPOptAdapter
 
-# SCIPを介して問題を解き、ommx.v1.Solutionとして解を取得
+# SCIPを介して問題を解き、ommx.Solutionとして解を取得
 solution = OMMXPySCIPOptAdapter.solve(instance)
 
 print(f"目的関数の最適値: {solution.objective}")
 ```
 
-また、`solution` の {py:meth}`decision_variables_df <ommx.v1.Solution.decision_variables_df>` プロパティを使うことで `pandas.DataFrame` オブジェクトとして決定変数の状態を表示できます:
+また、`solution` の {py:meth}`decision_variables_df <ommx.Solution.decision_variables_df>` メソッドを使うことで `pandas.DataFrame` オブジェクトとして決定変数の状態を表示できます:
 
 ```{code-cell} ipython3
-solution.decision_variables_df[["name", "subscripts", "value"]]
+solution.decision_variables_df()[["name", "subscripts", "value"]]
 ```
 
 :::{hint}
-`OMMXPySCIPOptAdapter.solve` の返却値は {py:class}`ommx.v1.Solution` オブジェクトです。詳しくは {external+ommx_doc:doc}`user_guide/solution` を参照してください。
+`OMMXPySCIPOptAdapter.solve` の返却値は {py:class}`ommx.Solution` オブジェクトです。
 :::

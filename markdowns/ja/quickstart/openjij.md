@@ -4,7 +4,7 @@ jupytext:
     extension: .md
     format_name: myst
     format_version: 0.13
-    jupytext_version: 1.19.6
+    jupytext_version: 1.19.8
 kernelspec:
   display_name: jijmodeling-tutorial
   language: python
@@ -133,7 +133,7 @@ instance = knapsack_problem.eval(instance_data)
 ```
 
 :::{hint}
-{py:meth}`Problem.eval <jijmodeling.Problem.eval>` の返却値は {py:class}`ommx.v1.Instance` オブジェクトです。詳しくは{doc}`../basics/instance_generation` や {external+ommx_doc:doc}`user_guide/instance` を参照してください。
+{py:meth}`Problem.eval <jijmodeling.Problem.eval>` の返却値は {py:class}`ommx.Instance` オブジェクトです。詳しくは{doc}`../basics/instance_generation` を参照してください。
 :::
 
 +++
@@ -143,31 +143,48 @@ instance = knapsack_problem.eval(instance_data)
 では、Step3 で得られたインスタンスを OpenJij のシミュレーテッドアニーリングで解いてみましょう。
 
 ```{code-cell} ipython3
+from ommx import FixedPenaltyPreparation
 from ommx_openjij_adapter import OMMXOpenJijSAAdapter
 
-# OpenJijを介して問題を解き、ommx.v1.Solutionとして解を取得
-solution = OMMXOpenJijSAAdapter.solve(
+# ペナルティ法の重みを指定する
+policy = OMMXOpenJijSAAdapter.recommended_preparation_policy()
+policy.fixed_penalty = FixedPenaltyPreparation.uniform_penalty_method_with_fixed_weight(
+    weight=1.6
+)
+
+# インスタンスをOpenJijに渡せる形式へ変換する
+instance.prepare(OMMXOpenJijSAAdapter.INPUT_CLASS, policy)
+
+# OpenJijを介して問題を解き、ommx.Solutionとして解を取得
+solution = OMMXOpenJijSAAdapter.solve_without_preparation(
     instance,
     num_reads=100,
     num_sweeps=10,
-    uniform_penalty_weight=1.6,
 )
 ```
 
-`OMMXOpenJijSAAdapter` を使えば、`ommx.v1.Instance` で定義されたインスタンスをペナルティ法やログエンコーディングで QUBO/HUBO 形式に変換して解く、という操作を簡単に行うことができます。
-また、得られた解は {py:meth}`decision_variables_df <ommx.v1.Solution.decision_variables_df>` プロパティを使うことで `pandas.DataFrame` オブジェクトとして確認することができます:
+まず {py:meth}`OMMXOpenJijSAAdapter.recommended_preparation_policy <ommx_openjij_adapter.OMMXOpenJijSAAdapter.recommended_preparation_policy>` で、OpenJij が受け取れる QUBO/HUBO 形式へ変換するための推奨 {py:class}`ommx.PreparationPolicy` を取得します。
+推奨ポリシーではペナルティ法の重みが未設定のため、制約を持つこのインスタンスでは `policy.fixed_penalty` に {py:meth}`FixedPenaltyPreparation.uniform_penalty_method_with_fixed_weight <ommx.FixedPenaltyPreparation.uniform_penalty_method_with_fixed_weight>` で一律 1.6 の重みを指定しています。
+次に、{py:meth}`prepare <ommx.Instance.prepare>` を呼び出し、ペナルティ法やログエンコーディングなどで `instance` 自体をその場で QUBO/HUBO 形式へ変換します。
+最後に {py:meth}`OMMXOpenJijSAAdapter.solve_without_preparation <ommx_openjij_adapter.OMMXOpenJijSAAdapter.solve_without_preparation>` で変換済みのインスタンスに対してシミュレーテッドアニーリングを実行し、最良の実行可能解を {py:class}`ommx.Solution` として取得します。
+:::{tip}
+{py:meth}`prepare <ommx.Instance.prepare>` は `instance` 自体をその場で変換するため、ペナルティ法の重みを変えるなどしてインスタンスを使い回す場合は、変換前に `copy.copy(instance)` でコピーを取ってください。
+:::
+
+また、得られた解は {py:meth}`decision_variables_df <ommx.Solution.decision_variables_df>` メソッドを使うことで `pandas.DataFrame` オブジェクトとして確認することができます:
 
 ```{code-cell} ipython3
-df = solution.decision_variables_df
+df = solution.decision_variables_df()
 df[df["name"] == "x"][["name", "subscripts", "value"]]
 ```
 
 :::{note}
-`OMMXOpenJijSAAdapter` は内部で QUBO/HUBO 形式への変換を行うため、入力値のインスタンスから決定変数が追加されたり、目的関数が変化しています。そのため、上記のような `pandas.DataFrame` による要素の絞り込みが必要になっています。
+{py:meth}`prepare <ommx.Instance.prepare>` による QUBO/HUBO 形式への変換では、`instance` に決定変数が追加されたり、目的関数が変化したりします。
+そのため、上記のような `pandas.DataFrame` による要素の絞り込みが必要になっています。
 :::
 
 +++
 
 :::{hint}
-`OMMXOpenJijSAAdapter.solve` の返却値は {py:class}`ommx.v1.Solution` オブジェクトです。詳しくは {external+ommx_doc:doc}`user_guide/solution` を参照してください。
+`OMMXOpenJijSAAdapter.solve_without_preparation` の返却値は {py:class}`ommx.Solution` オブジェクトです。
 :::
