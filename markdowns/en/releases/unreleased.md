@@ -39,7 +39,7 @@ Any other expression (for example, one involving several decision variables, or 
 
 #### Binary decision variable conditions (indicator constraints)
 
-You can pass a single binary decision variable `b` (a scalar, a single indexed element such as `y[i]`, or a `NamedExpr` referencing one) or an equality comparison such as `b == 1` or `b == 0` (the sides may be swapped, and the compared value may be a placeholder that evaluates to `0` or `1`, as in `b == trig`) to `when` / `unless`.
+You can pass a single binary decision variable `b` (a scalar, a single indexed element such as `y[i]`, or a `NamedExpr` referencing one) or an equality comparison with a literal `0` or `1` (`b == 1` or `b == 0`; the sides may be swapped) to `when` / `unless`.
 `when=b` enforces the constraint when $b = 1$, and `unless=b` enforces it when $b = 0$, forming a one-way implication.
 
 For example, to enforce $x \le \text{cap}$ only when $b = 1$, you previously had to introduce a sufficiently large constant `M` and write a Big-M formulation such as the following:
@@ -115,7 +115,6 @@ With OMMX Python SDK 2.9, you can define the model and render it in $\LaTeX$, bu
 With OMMX Python SDK 3, if the binary variable used in the condition is fixed via `fixed_variables`, fixing it to the activating value turns the row into an active regular constraint, while fixing it to the non-activating value moves it to `inactive_constraints` as an inactive indicator constraint.
 
 Non-binary decision variables, compound expressions such as products or sums of variables (e.g., `b1 * b2`), comparison operators other than `==` (e.g., `b != 1`), whole arrays, and function (`lambda`) conditions on a single constraint without `domain` are not accepted and raise error {external+api_reference:doc}`E-MD0011 <error_codes/error/E-MD0011>` at definition time.
-When comparing against a placeholder (such as `b == trig`), if the value in the instance data evaluates to neither `0` nor `1`, evaluation fails with error {external+api_reference:doc}`E-CE0023 <error_codes/error/E-CE0023>`.
 
 #### Static conditions on input data
 
