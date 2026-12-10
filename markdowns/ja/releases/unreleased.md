@@ -167,7 +167,7 @@ removed_constraints: []
 #### その他の注意点
 
 - **制約検出（one-hot 制約・SOS1 制約）**：`when` または `unless` が指定された制約は、条件が静的な `True` の場合も含め、one-hot 制約・SOS1 制約の自動検出の対象外となります。
-- **`Compiler.eval_constraints`**：バイナリ決定変数による条件付き制約や、静的条件により無効化された行を含む制約は `Compiler.eval_constraints()` では評価できずエラー（{external+api_reference:doc}`E-CE0024 <error_codes/error/E-CE0024>`）になります（すべての行が静的条件で有効になる場合は評価できます）。条件付き制約を含む問題の評価には `Problem.eval()` または `Compiler.eval_problem()` を使用してください。
+- **`Compiler.eval_constraints`**：有効な行は `ommx.Constraint` として返されます。OMMX Python SDK >= 3.0 では、静的な `when` / `unless` 条件により無効化された行は `ommx.InactiveConstraint` として、バイナリ決定変数による条件付きの行は `ommx.IndicatorConstraint`（`fixed_variables` で固定された場合は `ommx.Constraint` または `ommx.InactiveIndicatorConstraint`）として返されます。OMMX Python SDK 2.9.x では、静的条件により無効化された行は返却リストから除外され（`Problem.eval()` と同様）、バイナリ決定変数による条件付き制約はエラー（{external+api_reference:doc}`E-OM0003 <error_codes/error/E-OM0003>`）になります。
 
 +++
 

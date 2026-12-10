@@ -167,7 +167,7 @@ removed_constraints: []
 #### Other notes
 
 - **Constraint detection (one-hot and SOS1 constraints)**: constraints with `when` or `unless` are excluded from automatic one-hot and SOS1 constraint detection, even when the condition is statically `True`.
-- **`Compiler.eval_constraints`**: `Compiler.eval_constraints()` cannot evaluate constraints conditioned on a binary decision variable or constraints with rows deactivated by a static condition, and raises error {external+api_reference:doc}`E-CE0024 <error_codes/error/E-CE0024>` (it still accepts constraints whose rows are all active under a static condition). Use `Problem.eval()` or `Compiler.eval_problem()` to evaluate problems containing conditional constraints.
+- **`Compiler.eval_constraints`**: `Compiler.eval_constraints()` returns active rows as `ommx.Constraint`. On OMMX Python SDK >= 3.0, rows deactivated by a static `when` / `unless` condition are returned as `ommx.InactiveConstraint`, and rows conditioned on a binary decision variable are returned as `ommx.IndicatorConstraint` (or `ommx.Constraint` / `ommx.InactiveIndicatorConstraint` when the binary variable is fixed via `fixed_variables`). On OMMX Python SDK 2.9.x, statically deactivated rows are omitted from the returned list (matching `Problem.eval()`), and binary-variable conditions raise {external+api_reference:doc}`E-OM0003 <error_codes/error/E-OM0003>`.
 
 +++
 
