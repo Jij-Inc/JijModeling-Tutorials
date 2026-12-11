@@ -34,6 +34,155 @@ problem += jm.sum(N, lambda i: (a[i] * x[i]) ** 0.5)
 problem
 ```
 
+### 条件付き制約（`when` / `unless`）の追加
+
+`Problem.Constraint()`（Decorator API を含む）にキーワード引数 `when` と `unless` を追加し、条件が成り立つとき・成り立たないときにだけ課される条件付き制約を記述できるようになりました。
+
+- `when`：指定した条件が成り立つときに制約を有効にします。
+- `unless`：指定した条件が成り立たないときに制約を有効にします。
+
+`when` と `unless` を同時に指定することはできません（両方指定するとエラー {external+api_reference:doc}`E-MD0010 <error_codes/error/E-MD0010>` が発生します）。
+制約族（`domain=` 指定や Decorator API の内包表記）では、添字を受け取る関数（例：`when=lambda i: y[i]`）で要素ごとの条件を指定できるほか、制約族全体に共通のスカラー条件（例：`when=active`）も指定できます。
+$\LaTeX$ 表示では、条件付き制約は $\implies$ を用いて表示されます。
+
+`when` / `unless` に指定できる条件は、現時点では次の二種類です。
+
+- **バイナリ決定変数による条件**：単一のバイナリ決定変数 `b`、または `b == 0` / `b == 1` の形の等値比較。
+- **入力データによる条件**：プレースホルダーや添字の比較など、決定変数を含まない真偽値の式。
+
+これら以外の式（複数の決定変数からなる式や、バイナリ以外の決定変数など）は指定できません。
+
+#### バイナリ決定変数による条件（Indicator 制約）
+
+`when` / `unless` には、単一のバイナリ決定変数 `b`（スカラー、添字で 1 要素を取り出した `y[i]`、またはそれらを参照する `NamedExpr`）、あるいはリテラルの `0` / `1` との等値比較 `b == 1` / `b == 0`（左右の入れ替えも可）を指定できます。
+`when=b` は $b = 1$ のとき、`unless=b` は $b = 0$ のときに制約を課す一方向の含意を表します。
+
+たとえば、$b = 1$ のときだけ $x \le \text{cap}$ を課したい場合、これまでは十分大きな定数 `M` を用意して Big-M 法で次のように記述する必要がありました。
+
+```python
+import jijmodeling as jm
+
+problem_big_m = jm.Problem("big-m")
+cap = problem_big_m.Float("cap")
+M = problem_big_m.Float("M")
+x = problem_big_m.ContinuousVar("x", lower_bound=0.0, upper_bound=100.0)
+b = problem_big_m.BinaryVar("b")
+
+problem_big_m += problem_big_m.Constraint("capacity", x <= cap + M * (1 - b))
+```
+
+本リリースからは、Big-M 記法を書かずに `when=` / `unless=` で条件付き制約を直接記述できます。
+以下は、スカラーのバイナリ変数 `b` に対する `when=b`・`unless=b` および `b == 1`・`b == 0` の指定例です。
+
+```{code-cell} ipython3
+import jijmodeling as jm
+
+problem_scalar = jm.Problem("scalar-conditional")
+cap = problem_scalar.Float("cap")
+x = problem_scalar.ContinuousVar("x", lower_bound=0.0, upper_bound=100.0)
+b = problem_scalar.BinaryVar("b")
+
+problem_scalar += problem_scalar.Constraint("capacity", x <= cap, when=b)
+problem_scalar += problem_scalar.Constraint("min_output", x >= 10, when=(b == 1))
+problem_scalar += problem_scalar.Constraint("standby_max", x <= 2, unless=b)
+problem_scalar += problem_scalar.Constraint("standby_min", x >= 1, when=(b == 0))
+
+problem_scalar
+```
+
+制約族に対して要素ごとの条件を指定する場合は、次のように `lambda` で添字を受け取ります。
+
+```{code-cell} ipython3
+import jijmodeling as jm
+
+
+@jm.Problem.define("conditional-constraints")
+def problem(problem: jm.DecoratedProblem):
+    N = problem.Length()
+    cap = problem.Float(shape=(N,))
+    x = problem.ContinuousVar(shape=(N,), lower_bound=0.0, upper_bound=100.0)
+    y = problem.BinaryVar(shape=(N,))
+
+    problem += jm.sum(x)
+    problem += problem.Constraint(
+        "capacity", [x[i] <= cap[i] for i in N], when=lambda i: y[i]
+    )
+    problem += problem.Constraint(
+        "idle", [x[i] == 0 for i in N], unless=lambda i: y[i]
+    )
+
+
+problem
+```
+
+バイナリ決定変数による条件付き制約を含む問題を評価するには **OMMX Python SDK 3.0 以上** が必要です。
+OMMX Python SDK 3 環境で `Problem.eval()` を実行すると、次のように OMMX の Indicator 制約として出力されます。
+
+```{code-cell} ipython3
+instance = problem.eval({"N": 2, "cap": [10.0, 20.0]})
+for v in instance.decision_variables:
+    print(f"x{v.id}: {v.name}{v.subscripts}")
+for c in instance.active_constraints.values():
+    print(f"{c.name}{c.subscripts}: {c}")
+```
+
+OMMX Python SDK 2.9 環境では、モデルの定義や $\LaTeX$ 表示は可能ですが、`eval()` を実行するとエラー（{external+api_reference:doc}`E-OM0003 <error_codes/error/E-OM0003>`）になります（`fixed_variables` でそのバイナリ変数を固定している場合も同様です）。
+OMMX Python SDK 3 環境で、条件に使われているバイナリ変数を `fixed_variables` で固定した場合は、制約が有効になる値に固定すると通常の有効な制約になり、無効になる値に固定すると非活性の Indicator 制約（`inactive_constraints`）になります。
+
+なお、バイナリ以外の決定変数、複数変数の積や和（`b1 * b2` など）、`==` 以外の比較演算子（`b != 1` など）、配列全体、および `domain` を持たない単一の制約への関数（`lambda`）は条件として指定できず、定義時にエラー（{external+api_reference:doc}`E-MD0011 <error_codes/error/E-MD0011>`）になります。
+
+#### 入力データによる静的条件
+
+`True` / `False` や、決定変数を含まないプレースホルダー・添字の比較式など、ブール型の式も `when` / `unless` に指定できます（`when=1` のような数値の暗黙の真偽値変換は不可で、{external+api_reference:doc}`E-MD0011 <error_codes/error/E-MD0011>` となります）。
+静的条件のみを使うモデルは、OMMX Python SDK 3・2.9 のいずれでも評価できます。
+
+条件を満たす行は通常の有効な制約として出力されます。
+一方、条件を満たさず無効化された行の扱いは、OMMX Python SDK のバージョンによって次のように異なります。
+
+- SDK 3：`skip_feasibility_check=True` の非活性制約（`inactive_constraints`）として保持され、解の実行可能性判定には影響しません。
+- SDK 2.9：インスタンスから取り除かれ、`removed_constraints` にも含まれません。
+
+```{code-cell} ipython3
+@jm.Problem.define("static-condition")
+def problem_static(problem: jm.DecoratedProblem):
+    N = problem.Length()
+    limit = problem.Float(shape=(N,))
+    use_limit = problem.Integer(shape=(N,))
+    x = problem.ContinuousVar(shape=(N,), lower_bound=0.0, upper_bound=10.0)
+
+    problem += jm.sum(x)
+    problem += problem.Constraint(
+        "limit", [x[i] <= limit[i] for i in N], when=lambda i: use_limit[i] == 1
+    )
+
+
+instance = problem_static.eval(
+    {"N": 2, "limit": [5.0, 5.0], "use_limit": [1, 0]}
+)
+print("active_constraints:", instance.active_constraints)
+print("inactive_constraints:", instance.inactive_constraints)
+```
+
+同じ `problem_static` を OMMX Python SDK 2.9 環境で評価すると、次のように出力されます。
+
+```python
+instance = problem_static.eval(
+    {"N": 2, "limit": [5.0, 5.0], "use_limit": [1, 0]}
+)
+print("constraints:", instance.constraints)
+print("removed_constraints:", instance.removed_constraints)
+```
+
+```text
+constraints: [Constraint(x0 - 5 <= 0)]
+removed_constraints: []
+```
+
+#### その他の注意点
+
+- **制約検出（one-hot 制約・SOS1 制約）**：`when` または `unless` が指定された制約は、条件が静的な `True` の場合も含め、one-hot 制約・SOS1 制約の自動検出の対象外となります。
+- **`Compiler.eval_constraints`**：有効な行は `ommx.Constraint` として返されます。OMMX Python SDK >= 3.0 では、静的な `when` / `unless` 条件により無効化された行は `ommx.InactiveConstraint` として、バイナリ決定変数による条件付きの行は `ommx.IndicatorConstraint`（`fixed_variables` で固定された場合は `ommx.Constraint` または `ommx.InactiveIndicatorConstraint`）として返されます。OMMX Python SDK 2.9.x では、静的条件により無効化された行は返却リストから除外され（`Problem.eval()` と同様）、バイナリ決定変数による条件付き制約はエラー（{external+api_reference:doc}`E-OM0003 <error_codes/error/E-OM0003>`）になります。
+
 ## バグ修正
 
 +++
