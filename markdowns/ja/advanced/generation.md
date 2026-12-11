@@ -57,7 +57,7 @@ problem.generate_random_dataset(default={"value": range(1, 10)})
 {py:mod}`jijmodeling.generation` では、 開区間の{py:func}`jijmodeling.generation.open`や左有界（上界が無限大）の{py:func}`jijmodeling.generation.at_least`など、違うスタイルの範囲を定義するための関数を提供しています。
 Python 組み込みの {py:class}`range <range>` は {py:func}`jijmodeling.generation.closed_open`と同じになります。
 
-生成値の範囲は `value` で与えられた区間に治まり、なおかつ対応するプレースホルダーの型に一致するものだけが生成れます。
+生成値の範囲は `value` で与えられた区間に収まり、なおかつ対応するプレースホルダーの型に一致するものだけが生成されます。
 たとえば、自然数のプレースホルダーに対して `(-10, 10)` のような負数を含む範囲を渡しても、生成されるのは $0$ 以上 $10$ 未満の自然数のみです。
 
 `options` には、プレースホルダーの名前がキー、該当プレースホルダーの生成オプションを値とする Python 辞書を渡します。
