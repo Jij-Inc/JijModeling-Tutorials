@@ -92,7 +92,7 @@ instance_data = {"N": N_data, "W": W_data, "v": v_data, "w": w_data, "s": s_data
 
 You can use the {py:meth}`Problem.generate_random_dataset <jijmodeling.Problem.generate_random_dataset>` and
 {py:meth}`Problem.generate_random_instance <jijmodeling.Problem.generate_random_instance>` methods to generate random instance data.
-For more details, please refer to the API documentation and upcoming advanced topic tutorials.
+See {doc}`../advanced/generation` in the advanced topics for details on how to use them.
 :::
 
 +++
