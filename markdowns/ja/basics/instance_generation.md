@@ -211,6 +211,23 @@ OMMX SDK にはコンパイル後の {py:class}`~ommx.Instance` オブジェク�
      このオプションに {py:class}`~jijmodeling.ConstraintDetectionConfig` オブジェクトを渡してやることで、検出する制約条件の種類を指定したり、振る舞いに関するパラメーターを調整したりすることができます。
      また、`False` を渡すことで検出機能じたいを無効化できます。
 
+:::{admonition} 制約検出の診断ログ
+:class: tip
+
+環境変数 `JIJMODELING_LOG` を設定してから `jijmodeling` を読み込むと、JijModeling の内部のログが標準エラー出力に出力されます。
+値には、ログを出力するコンポーネントとそのレベルを `コンポーネント=レベル` の形で、カンマ区切りで指定します。
+たとえば次のように実行すると、制約検出が見つけた制約条件の候補の数と、そのうち OMMX の特殊制約（One-hot 制約や SOS1 制約）として採用された数と採用されなかった数が出力されます。
+
+```bash
+JIJMODELING_LOG=jijmodeling_ommx_compiler=debug python my_model.py
+```
+
+レベルを `trace` にすると、候補ごとに、採用されたかどうかと、採用されなかった場合はその理由が出力されます。
+
+`jijmodeling_constraint_detection=debug` を指定すると、制約検出の各段階にかかった時間も出力されます。
+`JIJMODELING_LOG_FORMAT=json` を併せて設定すると、各ログが一行の JSON として出力されます。
+:::
+
 ## インスタンスの求解
 
 OMMX インスタンスが得られたら、あとは OMMX Adapter を使ってソルバーで解くだけです。

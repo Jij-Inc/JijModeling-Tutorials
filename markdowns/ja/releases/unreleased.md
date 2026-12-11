@@ -34,6 +34,20 @@ problem += jm.sum(N, lambda i: (a[i] * x[i]) ** 0.5)
 problem
 ```
 
+### 機能 2：制約検出の診断ログ
+
+環境変数 `JIJMODELING_LOG` を設定してから `jijmodeling` を読み込むと、JijModeling の内部のログが標準エラー出力に出力されるようになりました。
+値には、ログを出力するコンポーネントとそのレベルを `コンポーネント=レベル` の形で、カンマ区切りで指定します。
+たとえば次のように実行すると、制約検出が見つけた制約条件の候補の数と、そのうち OMMX の特殊制約として採用された数と採用されなかった数が出力されます。
+
+```bash
+JIJMODELING_LOG=jijmodeling_ommx_compiler=debug python my_model.py
+```
+
+レベルを `trace` にすると、候補ごとに、採用されたかどうかと、採用されなかった場合はその理由が出力されます。
+
+詳しくは {doc}`../basics/instance_generation` の「制約検出の診断ログ」を参照してください。
+
 ## バグ修正
 
 +++

@@ -34,6 +34,20 @@ problem += jm.sum(N, lambda i: (a[i] * x[i]) ** 0.5)
 problem
 ```
 
+### Feature 2: Diagnostic logs for constraint detection
+
+If the environment variable `JIJMODELING_LOG` is set when `jijmodeling` is imported, JijModeling now writes its internal logs to standard error.
+Its value lists, separated by commas, the components to log and their levels, in the form `component=level`.
+For example, the following command reports how many constraint candidates the detection found, and how many of them were accepted or rejected as OMMX special constraints.
+
+```bash
+JIJMODELING_LOG=jijmodeling_ommx_compiler=debug python my_model.py
+```
+
+At the `trace` level, it reports for each candidate whether it was accepted, with the reason when it was not.
+
+See "Diagnostic logs for constraint detection" in {doc}`../basics/instance_generation` for details.
+
 ## Bugfixes
 
 +++

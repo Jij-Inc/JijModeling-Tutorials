@@ -233,6 +233,23 @@ arguments to control behavior:
      Passing a {py:class}`~jijmodeling.ConstraintDetectionConfig` object allows you to specify which constraint
      types to detect and to adjust behavior parameters. You can also pass `False` to disable detection entirely.
 
+:::{admonition} Diagnostic logs for constraint detection
+:class: tip
+
+If the environment variable `JIJMODELING_LOG` is set when `jijmodeling` is imported, JijModeling writes its internal logs to standard error.
+Its value lists, separated by commas, the components to log and their levels, in the form `component=level`.
+For example, the following command reports how many constraint candidates the detection found, and how many of them were accepted or rejected as OMMX special constraints (a one-hot or SOS1 constraint).
+
+```bash
+JIJMODELING_LOG=jijmodeling_ommx_compiler=debug python my_model.py
+```
+
+At the `trace` level, it reports for each candidate whether it was accepted, with the reason when it was not.
+
+With `jijmodeling_constraint_detection=debug`, the time spent in each phase of the detection is reported as well.
+Setting `JIJMODELING_LOG_FORMAT=json` in addition writes each log entry as one line of JSON.
+:::
+
 ## Solving an instance
 
 Once you have an OMMX instance, you can solve it using an OMMX Adapter.
