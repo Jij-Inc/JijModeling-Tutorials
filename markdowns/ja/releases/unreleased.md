@@ -6,7 +6,7 @@ jupytext:
     format_version: 0.13
     jupytext_version: 1.19.8
 kernelspec:
-  display_name: .venv
+  display_name: Python 3 (ipykernel)
   language: python
   name: python3
 ---
@@ -18,6 +18,21 @@ kernelspec:
 ## 機能強化
 
 +++
+
+### 機能 1：$\LaTeX$ 出力での平方根の表示
+
+本リリースからは指数が `0.5` のべき乗が、$\LaTeX$ 出力で{py:func}`jm.sqrt <jijmodeling.sqrt>` と同じく平方根として表示されるようになりました。
+
+```{code-cell} ipython3
+import jijmodeling as jm
+
+problem = jm.Problem("Square root example")
+N = problem.Natural("N")
+a = problem.Float("a", shape=(N,))
+x = problem.ContinuousVar("x", shape=(N,), lower_bound=0, upper_bound=10)
+problem += jm.sum(N, lambda i: (a[i] * x[i]) ** 0.5)
+problem
+```
 
 ### 条件付き制約（`when` / `unless`）の追加
 
@@ -167,8 +182,6 @@ removed_constraints: []
 
 - **制約検出（one-hot 制約・SOS1 制約）**：`when` または `unless` が指定された制約は、条件が静的な `True` の場合も含め、one-hot 制約・SOS1 制約の自動検出の対象外となります。
 - **`Compiler.eval_constraints`**：有効な行は `ommx.Constraint` として返されます。OMMX Python SDK >= 3.0 では、静的な `when` / `unless` 条件により無効化された行は `ommx.InactiveConstraint` として、バイナリ決定変数による条件付きの行は `ommx.IndicatorConstraint`（`fixed_variables` で固定された場合は `ommx.Constraint` または `ommx.InactiveIndicatorConstraint`）として返されます。OMMX Python SDK 2.9.x では、静的条件により無効化された行は返却リストから除外され（`Problem.eval()` と同様）、バイナリ決定変数による条件付き制約はエラー（{external+api_reference:doc}`E-OM0003 <error_codes/error/E-OM0003>`）になります。
-
-+++
 
 ## バグ修正
 

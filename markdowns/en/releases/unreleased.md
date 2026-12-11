@@ -6,7 +6,7 @@ jupytext:
     format_version: 0.13
     jupytext_version: 1.19.8
 kernelspec:
-  display_name: .venv
+  display_name: Python 3 (ipykernel)
   language: python
   name: python3
 ---
@@ -18,6 +18,21 @@ kernelspec:
 ## Feature Enhancements
 
 +++
+
+### Feature 1: Square roots in $\LaTeX$ output
+
+Starting with this release, powers with an exponent of `0.5` are now displayed as square roots in $\LaTeX$ output, the same as {py:func}`jm.sqrt <jijmodeling.sqrt>`.
+
+```{code-cell} ipython3
+import jijmodeling as jm
+
+problem = jm.Problem("Square root example")
+N = problem.Natural("N")
+a = problem.Float("a", shape=(N,))
+x = problem.ContinuousVar("x", shape=(N,), lower_bound=0, upper_bound=10)
+problem += jm.sum(N, lambda i: (a[i] * x[i]) ** 0.5)
+problem
+```
 
 ### Conditional constraints (`when` / `unless`)
 
@@ -167,8 +182,6 @@ removed_constraints: []
 
 - **Constraint detection (one-hot and SOS1 constraints)**: constraints with `when` or `unless` are excluded from automatic one-hot and SOS1 constraint detection, even when the condition is statically `True`.
 - **`Compiler.eval_constraints`**: `Compiler.eval_constraints()` returns active rows as `ommx.Constraint`. On OMMX Python SDK >= 3.0, rows deactivated by a static `when` / `unless` condition are returned as `ommx.InactiveConstraint`, and rows conditioned on a binary decision variable are returned as `ommx.IndicatorConstraint` (or `ommx.Constraint` / `ommx.InactiveIndicatorConstraint` when the binary variable is fixed via `fixed_variables`). On OMMX Python SDK 2.9.x, statically deactivated rows are omitted from the returned list (matching `Problem.eval()`), and binary-variable conditions raise {external+api_reference:doc}`E-OM0003 <error_codes/error/E-OM0003>`.
-
-+++
 
 ## Bugfixes
 
