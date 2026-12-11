@@ -56,11 +56,17 @@ problem.generate_random_dataset(default={"value": range(1, 10)})
 
 In the above example, we don't use `options`, so we look to `default` when generating values for `A` and `B`. Both then get their own random value from within the default {py:class}`range <range>`.
 
-In this case we used Python's built-in {py:class}`range <range>`, which is `[closed, open)`: the lower boundary is included, but the upper boundary is excluded. For example, `range(1,4)` contains 1, 2, and 3, but not 4. The ranges provided in {py:mod}`jijmodeling.generation` provide additional options for defining ranges, like {py:func}`jijmodeling.generation.open` (neither bound is included) or {py:func}`jijmodeling.generation.at_least` (the lower bound is included and the upper bound is infinite). Python's built-in {py:class}`range <range>` is equivalent to {py:func}`jijmodeling.generation.closed_open`.
+In this case we used Python's built-in {py:class}`range(lb, ub) <range>`, which represents the interval from `lb` (**inclusive**) to `ub` (**exclusive**). For example, `range(1,4)` contains 1, 2, and 3, but not 4.
+The ranges provided in {py:mod}`jijmodeling.generation` provide additional options for defining ranges, like {py:func}`jijmodeling.generation.open` (neither bound is included) or {py:func}`jijmodeling.generation.at_least` (the lower bound is included and the upper bound is infinite).
+Python's built-in {py:class}`range <range>` is equivalent to {py:func}`jijmodeling.generation.closed_open`.
 
-Generated values will conform to types. That is, if you have a Natural Placeholder, only natural numbers will be generated for it, even if you use a range parameter including a negative number like `(-10, 10)`.
+Generated values fall within the interval given by `value`, and only values that match the type of the corresponding placeholder are generated.
+For example, even if you pass a range that includes negative numbers, like `(-10, 10)`, for a natural-number placeholder, only natural numbers from 0 up to (but not including) 10 are generated.
 
-Now, if we want to specify different ranges for `A` and `B`, we must pass a dictionary to `options`. Keys must match a placeholder's name, and values must be dictionaries specifying the options for that specific placeholder. In this scalar case, the only relevant option is `value`. We'll discuss other options that may go in the dictionary in future sections.
+`options` takes a Python dictionary whose keys are placeholder names and whose values specify how values should be generated.
+Below, we'll go through concrete examples of how to specify `options`.
+
+When the target placeholder is a scalar, the `value` option alone is enough:
 
 ```{code-cell} ipython3
 problem.generate_random_dataset(default={"value": range(1, 10)}, options={"A": {"value": range(50, 100)}})
@@ -74,7 +80,10 @@ problem.generate_random_dataset(options = {"A": {"value": range(50, 100)}, "B": 
 
 ## Placeholder Arrays
 
-With array placeholders, values can be specified in much the same way as scalars. If the placeholder's `shape` is well defined, an array (potentially multi-dimensional) of values will be generated matching the shape, all within the `value` range (or `default`, if `value` isn't specified for this placeholder).
+For array placeholders, too, the value range is specified with `value`, just as for scalars.
+For the shape of the array, however, the available settings depend on how much of `shape` is specified.
+
+If the placeholder's `shape` is fully defined, an array matching that `shape` is generated, so there is no need to specify the number of elements:
 
 ```{code-cell} ipython3
 problem = jm.Problem("my problem")
@@ -86,7 +95,11 @@ problem += jm.sum(10, lambda i: A[i] * x[i])
 problem.generate_random_dataset(options={"A": {"value": range(1,10)}})
 ```
 
-If the placeholder's `shape` isn't fully defined, we should specify how many elements the array should have to be able to generate the instance data. To do that, we add a `size` parameter to the options dictionary. As `size` defines the length of the array, it must be a natural numbers, but like `value`, we still accept ranges -- meaning a random number of elements can be generated.
+If the placeholder's `shape` isn't fully defined, you can specify how many elements the array should have by adding a `size` parameter to the options dictionary.
+Specifying `size` is optional, and if omitted, the default `range(1, 6)` (at least 1 and less than 6) is used for any axis whose length is not determined by `shape`.
+As `size` defines the length of the array, it must be a natural number, but its range can be specified in the same way as `value`.
+In particular, you can also generate arrays whose length along each axis is random.
+In the following example, `A` is generated as a one-dimensional array with a random length of at least 1 and less than 10:
 
 ```{code-cell} ipython3
 problem = jm.Problem("my problem")
@@ -103,41 +116,105 @@ problem.generate_random_dataset(
 )
 ```
 
-When a placeholder has a partially defined `shape` (such as `(None, 10)`, etc.), `size` will be referenced to generate the number of elements for each dimension without a predefined value. Specifying `size` for an array placeholder with a well-defined shape has no effect; the `shape` information takes priority.
+When a placeholder has a partially defined `shape` (such as `(None, 10)`, etc.), `size` will be referenced to generate the number of elements for each dimension without a predefined value.
+The `shape` information takes priority during random generation, so the `size` option has no effect on axes whose length is already specified.
 
 +++
 
-## Placeholder Dictionaries
+## Category Labels and Dictionaries
 
-For dictionary-like Placeholders keyed by `CategoryLabel`s, you _must_ define the keys that go in those category labels through `options`. The most explicit way of doing so, is by using a `keys` parameter. For example, if your problem has a category label `C`, this will define "X", "Y", and "Z" as the three valid keys:
+For a category label, you can fix its value by passing a dictionary that holds the exact list of its elements under `keys`.
+The following defines the category label `C` as the set $\{ X, Y, Z \}$:
 
-```python
-{ "C": {"keys": ["X", "Y", "Z"]} }
+```{code-cell} ipython3
+problem = jm.Problem("my problem")
+C = problem.CategoryLabel("C")
+A = problem.Natural("A", dict_keys=C)
+x = problem.BinaryVar("x", dict_keys=C)
+problem += jm.sum(C, lambda i: A[i] * x[i])
+
+problem.generate_random_dataset(
+    default={"value": range(1, 10)},
+    options={"C": {"keys": ["X", "Y", "Z"]}},
+)
 ```
 
-So each dictionary placeholder keyed by `C` will generate a value for each of the "X", "Y" and "Z" keys. Value ranges work the same way as array and scalar placeholders: they can be passed through `options`for each placeholder separately, or you can use `default`.
+As a shorthand, you can also pass the list itself:
 
-However, if the actual strings don't matter for the instance you're generating, you can also use `size` (with either a fixed value or a range). In that case, we will generate a number arbitrary strings fitting that parameter. 
-
-```python
-{ "C": {"size": 5 } }
-{ "C": {"size": range(3, 10)}}
+```{code-cell} ipython3
+problem.generate_random_dataset(
+    default={"value": range(1, 10)},
+    options={"C": ["X", "Y", "Z"]},
+)
 ```
+
+For dictionary placeholders that have `C` as a component of their keys, the keys are determined automatically from `C`.
+If you want to restrict which elements of `C` appear, you can specify them with `keys` for each placeholder.
+
+If you want to specify only the number of elements of a category label, without specifying the concrete elements, you can do so by passing a dictionary with a `size` key.
+The `size` parameter of a category label can also be given as an interval or a constant, with the same notation as `size` for arrays.
+
+In the following example, `C` becomes a category label with exactly 5 elements:
+
+```{code-cell} ipython3
+problem.generate_random_dataset(
+    default={"value": range(1, 10)},
+    options={"C": {"size": 5}},
+)
+```
+
+On the other hand, if you want it to have at least 3 and fewer than 10 elements, write the following:
+
+```{code-cell} ipython3
+problem.generate_random_dataset(
+    default={"value": range(1, 10)},
+    options={"C": {"size": range(3, 10)}},
+)
+```
+
+Note that if a problem has a category label, you must include an entry for that category label in `options`.
+Omitting the entry causes an error, and you cannot use `default` as a substitute.
+However, you can omit both `keys` and `size` within that entry, such as `options={"C": {}}`.
+If both are omitted, the number of elements is chosen at random from the default `range(1, 6)` (at least 1 and less than 6), and the labels are generated automatically.
 
 As said above, values will be generated for each key in each dictionary-like placeholder. This is still true for _partial_ dictionaries: by default, all keys are used. To limit the amount of keys used in a partial placeholder, we additionally pass either `keys` or `size` as part of that placeholder's entry in `options` to define a subset.
 
 For example, let's assume we have a partial dictionary placeholder `D`, keyed by the category label `C`:
 
-```python
-{ "C": {"keys": ["X", "Y", "Z"]}, "D": {"keys": ["X", "Y"], "value": range(10, 100)} } }
+```{code-cell} ipython3
+D = problem.PartialDict("D", dtype=float, dict_keys=C)
+
+problem.generate_random_dataset(
+    default={"value": range(1, 10)},
+    options={
+        "C": {"keys": ["X", "Y", "Z"]},
+        "D": {"keys": ["X", "Y"], "value": range(10, 100)},
+    },
+)
 ```
 
 The above only works when you've defined the category label values using `keys`, and you must guarantee that it's a valid subset.
 
 On the other hand, using `size` in the partial dictionary's options, we can specify that a random selection must be made from the valid keys (no matter how they were specified):
-```python
+
+```{code-cell} ipython3
 # either 1 or 2 keys will be picked at random:
-{ "C": {"keys": ["X", "Y", "Z"]}, "D": {"size": range(1, 3), "value": range(10, 100)} } } 
+problem.generate_random_dataset(
+    default={"value": range(1, 10)},
+    options={
+        "C": {"keys": ["X", "Y", "Z"]},
+        "D": {"size": range(1, 3), "value": range(10, 100)},
+    },
+)
+```
+
+```{code-cell} ipython3
 # 1, 2, 3, or 4 keys will be picked at random:
-{ "C": {"size": range(3, 10)}, "D": {"size": range(1, 5), "value": range(10, 100)} } } 
+problem.generate_random_dataset(
+    default={"value": range(1, 10)},
+    options={
+        "C": {"size": range(3, 10)},
+        "D": {"size": range(1, 5), "value": range(10, 100)},
+    },
+)
 ```
