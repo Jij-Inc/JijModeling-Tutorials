@@ -17,7 +17,7 @@ kernelspec:
 
 メソッドは$2$つあり、以下の通りになります。
 - {py:meth}`Problem.generate_random_dataset <jijmodeling.Problem.generate_random_dataset>` は、{py:meth}`Problem.eval() <jijmodeling.Problem.eval>` に渡すインスタンスデータを返します。
-- {py:meth}`Problem.generate_random_instance <jijmodeling.Problem.generate_random_instance>` は、 同じくデータを生成するが、 OMMX インスタンスとして返します。 {py:meth}`generate_random_dataset <jijmodeling.Problem.generate_random_dataset>`で取得したインスタンスデータをそのまま{py:meth}`Problem.eval() <jijmodeling.Problem.eval>`に渡すのと同じです。
+- {py:meth}`Problem.generate_random_instance <jijmodeling.Problem.generate_random_instance>` は、同じくデータを生成しますが、OMMX インスタンスとして返します。 {py:meth}`generate_random_dataset <jijmodeling.Problem.generate_random_dataset>`で取得したインスタンスデータをそのまま{py:meth}`Problem.eval() <jijmodeling.Problem.eval>`に渡すのと同じです。
 
 上記メソッドの生成に関する引数は共通で、`default` と `options` と `seed` の$3$つです。さらに{py:meth}`generate_random_instance <jijmodeling.Problem.generate_random_instance>`は{py:meth}`Problem.eval <jijmodeling.Problem.eval>`の引数にも対応しています（`prune_unused_dec_vars`、`constraint_detection`など）。
 
@@ -53,11 +53,11 @@ problem.generate_random_dataset(default={"value": range(1, 10)})
 
 上記の例では、`options`がないため、 `A`と`B`の値の生成時は、`default`が参照されます。{py:class}`range <range>`の区間内でそれぞれ別の値が生成されます。
 
-今回使った Python 組み込みの {py:class}`range <range>` は左閉右開になっています（つまり、 `range(1,4)` の場合、$1$、$2$、$3$が入って、$4$は入らない）。{py:mod}`jijmodeling.generation` では、 開区間の{py:func}`jijmodeling.generation.open`や左有界（上界が無限大）の{py:func}`jijmodeling.generation.at_least`など、違うスタイルの範囲を定義するための関数を提供しています。 Python 組み込みの {py:class}`range <range>` は {py:func}`jijmodeling.generation.closed_open`と同じになります。
+今回使った Python 組み込みの {py:class}`range <range>` は左閉右開になっています（つまり、`range(1,4)` の場合、$1$、$2$、$3$は含まれ、$4$は含まれません）。{py:mod}`jijmodeling.generation` では、 開区間の{py:func}`jijmodeling.generation.open`や左有界（上界が無限大）の{py:func}`jijmodeling.generation.at_least`など、違うスタイルの範囲を定義するための関数を提供しています。 Python 組み込みの {py:class}`range <range>` は {py:func}`jijmodeling.generation.closed_open`と同じになります。
 
 生成された値はプレースホルダーの型に則します。つまり、自然数のプレースホルダーがあった場合、`(-10, 10)` など負数を含む範囲を渡しても、生成されるのは自然数のみです。
 
-それでは、`options`を使って、`A`と`B`に別々の範囲を指定したい場合をみてみましょう。プレースホルダーの名前がキー、値が該当プレースホルダーの生成オプションになります。生成オプションは複数あるので、辞書である必要があります。スカラーの場合は`value`オプションのみで十分です。他のオプションは下記で説明します。
+それでは、`options`を使って、`A`と`B`に別々の範囲を指定したい場合をみてみましょう。プレースホルダーの名前がキー、該当プレースホルダーの生成オプションが値になります。生成オプションは複数あるので、辞書である必要があります。スカラーの場合は`value`オプションのみで十分です。他のオプションは下記で説明します。
 
 ```{code-cell} ipython3
 problem.generate_random_dataset(default={"value": range(1, 10)}, options={"A": {"value": range(50, 100)}})
@@ -71,7 +71,7 @@ problem.generate_random_dataset(options = {"A": {"value": range(50, 100)}, "B": 
 
 ## プレースホルダーの配列
 
-プレースホルダーの配列の値の範囲指定は基本的にスカラーと同じです。プレースホルダーの`shape`が完全に定義された場合、その`shape`に即した配列が生成されます。要素はすべて`value`範囲内となります（`value`指定がない場合、`default`が参照されます）。
+プレースホルダーの配列の値の範囲指定は基本的にスカラーと同じです。プレースホルダーの`shape`が完全に定義されている場合、その`shape`に即した配列が生成されます。要素はすべて`value`範囲内となります（`value`指定がない場合、`default`が参照されます）。
 
 ```{code-cell} ipython3
 problem = jm.Problem("my problem")
@@ -123,7 +123,7 @@ problem.generate_random_dataset(
 
 `C` をキー集合にしている辞書型プレースホルダーは、`keys`に渡された各文字列に対して値を生成します。範囲指定はスカラーと配列型と同じで、`default`を渡すか、各プレースホルダーの`options`で指定することができます。
 
-生成したいインスタンスにとってカテゴリーラベルで実際に使われる文字列がなんでもよいという場合、カテゴリーラベルのオプションに`keys`ではなく、`size`を指定することも可能です（固定値も範囲指定も可）。その場合、その数だけの文字列が適当に生成されます。
+生成したいインスタンスにとってカテゴリーラベルで実際に使われる文字列がなんでもよいという場合、カテゴリーラベルのオプションに`keys`ではなく、`size`を指定することも可能です（固定値も範囲指定も可）。その場合、その数だけの文字列が自動で生成されます。
 
 ```{code-cell} ipython3
 problem.generate_random_dataset(
@@ -139,8 +139,8 @@ problem.generate_random_dataset(
 )
 ```
 
-`PartialDict`含め、デフォルトで全辞書型プレースホルダーで全域に対して値を生成するということになっています。`PartialDict`のキーを制限したいときは、そのプレースホルダーのオプションに追加で`keys`か`size`を渡す必要があります。
-たとえば、`C`がキー集合になっている `D` プレースホルダー（`PartialDict`）がある場合は次のように書きます。
+`PartialDict`を含め、デフォルトではすべての辞書型プレースホルダーで全域に対して値を生成します。`PartialDict`のキーを制限したいときは、そのプレースホルダーのオプションに追加で`keys`か`size`を渡す必要があります。
+たとえば、`C`がキー集合になっているプレースホルダー `D`（`PartialDict`）のキーを制限する場合は、次のように書きます。
 
 ```{code-cell} ipython3
 D = problem.PartialDict("D", dtype=float, dict_keys=C)
@@ -156,7 +156,7 @@ problem.generate_random_dataset(
 
 上記はカテゴリーラベルに`keys`を設定している時のみ使える書き方で、`"D"`の`keys`がキー集合の部分集合になっていないとエラーになるのでご注意ください。
 
-一方、プレースホルダーのオプションに`size`を使うことで、キー集合の中からその数だけ任意に選ばれます。この方法だとカテゴリーラベルがどのように定義されても構いません。
+一方、プレースホルダーのオプションに`size`を指定すると、キー集合の中からその数だけキーが任意に選ばれます。この方法であれば、カテゴリーラベルがどのように定義されていても構いません。
 
 ```{code-cell} ipython3
 # キーが 1 個か 2 個選ばれる場合
