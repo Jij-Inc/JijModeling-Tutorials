@@ -80,7 +80,8 @@ problem.generate_random_dataset(options = {"A": {"value": range(50, 100)}, "B": 
 
 ## Placeholder Arrays
 
-For array placeholders, too, the value range is specified with `value`, just as for scalars. For the shape of the array, however, the settings you need depend on how much of `shape` is specified.
+For array placeholders, too, the value range is specified with `value`, just as for scalars.
+For the shape of the array, however, the available settings depend on how much of `shape` is specified.
 
 If the placeholder's `shape` is fully defined, an array matching that `shape` is generated, so there is no need to specify the number of elements:
 
@@ -94,7 +95,8 @@ problem += jm.sum(10, lambda i: A[i] * x[i])
 problem.generate_random_dataset(options={"A": {"value": range(1,10)}})
 ```
 
-If the placeholder's `shape` isn't fully defined, we should specify how many elements the array should have to be able to generate the instance data. To do that, we add a `size` parameter to the options dictionary.
+If the placeholder's `shape` isn't fully defined, you can specify how many elements the array should have by adding a `size` parameter to the options dictionary.
+Specifying `size` is optional, and if omitted, the default `range(1, 6)` (at least 1 and less than 6) is used for any axis whose length is not determined by `shape`.
 As `size` defines the length of the array, it must be a natural number, but its range can be specified in the same way as `value`.
 In particular, you can also generate arrays whose length along each axis is random.
 In the following example, `A` is generated as a one-dimensional array with a random length of at least 1 and less than 10:
@@ -169,6 +171,10 @@ problem.generate_random_dataset(
     options={"C": {"size": range(3, 10)}},
 )
 ```
+
+Note that if a problem has a category label, you must specify either `keys` (including the shorthand of passing a list directly) or `size` for that category label in `options`.
+If neither is specified, an error occurs.
+You also cannot use `default` as a substitute.
 
 As said above, values will be generated for each key in each dictionary-like placeholder. This is still true for _partial_ dictionaries: by default, all keys are used. To limit the amount of keys used in a partial placeholder, we additionally pass either `keys` or `size` as part of that placeholder's entry in `options` to define a subset.
 
