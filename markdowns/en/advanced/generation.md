@@ -109,47 +109,31 @@ When a placeholder has a partially defined `shape` (such as `(None, 10)`, etc.),
 
 ## Placeholder Dictionaries
 
-For dictionary-like Placeholders keyed by `CategoryLabel`s, you _must_ define the keys that go in those category labels through `options`.
-In this section, we use the following problem, which has a category label `C`, a total dictionary `A` and a partial dictionary (`PartialDict`) `D` both keyed by `C`, and look at what values are generated for each combination of `default` and `options`.
+For dictionary-like Placeholders keyed by `CategoryLabel`s, you _must_ define the keys that go in those category labels through `options`. The most explicit way of doing so, is by using a `keys` parameter. For example, if your problem has a category label `C`, this will define "X", "Y", and "Z" as the three valid keys:
 
 ```{code-cell} ipython3
 problem = jm.Problem("my problem")
 C = problem.CategoryLabel("C")
 A = problem.Natural("A", dict_keys=C)
-D = problem.PartialDict("D", dtype=float, dict_keys=C)
 x = problem.BinaryVar("x", dict_keys=C)
 problem += jm.sum(C, lambda i: A[i] * x[i])
-problem += jm.sum(D.keys(), lambda i: D[i] * x[i])
-```
 
-### Specifying the keys of a category label with `keys`
-
-The most explicit way of defining the keys is by using a `keys` parameter. For example, this will define "X", "Y", and "Z" as the three valid keys of the category label `C`:
-
-```{code-cell} ipython3
 problem.generate_random_dataset(
     default={"value": range(1, 10)},
     options={"C": {"keys": ["X", "Y", "Z"]}},
 )
 ```
 
-So each dictionary placeholder keyed by `C` will generate a value for each of the "X", "Y" and "Z" keys.
-This is still true for _partial_ dictionaries: by default, all keys are used. That is why both `A` and `D` have values for all of "X", "Y" and "Z" in the example above.
+So each dictionary placeholder keyed by `C` will generate a value for each of the "X", "Y" and "Z" keys. Value ranges work the same way as array and scalar placeholders: they can be passed through `options`for each placeholder separately, or you can use `default`.
 
-Value ranges work the same way as array and scalar placeholders: they can be passed through `options` for each placeholder separately, or you can use `default`. In the next example, only the value range of `A` is given through `options`:
+However, if the actual strings don't matter for the instance you're generating, you can also use `size` (with either a fixed value or a range). In that case, we will generate a number arbitrary strings fitting that parameter.
 
 ```{code-cell} ipython3
 problem.generate_random_dataset(
     default={"value": range(1, 10)},
-    options={"C": {"keys": ["X", "Y", "Z"]}, "A": {"value": range(50, 100)}},
+    options={"C": {"size": 5}},
 )
 ```
-
-The values of `A` are drawn from the range given in `options`, while those of `D`, which has no entry in `options`, are drawn from the `default` range.
-
-### Specifying only the number of keys of a category label with `size`
-
-However, if the actual strings don't matter for the instance you're generating, you can also use `size` (with either a fixed value or a range). In that case, we will generate a number of arbitrary strings fitting that parameter.
 
 ```{code-cell} ipython3
 problem.generate_random_dataset(
@@ -158,12 +142,13 @@ problem.generate_random_dataset(
 )
 ```
 
-### Limiting the keys of a `PartialDict` with `keys`
+As said above, values will be generated for each key in each dictionary-like placeholder. This is still true for _partial_ dictionaries: by default, all keys are used. To limit the amount of keys used in a partial placeholder, we additionally pass either `keys` or `size` as part of that placeholder's entry in `options` to define a subset.
 
-To limit the amount of keys used in a partial placeholder, we additionally pass either `keys` or `size` as part of that placeholder's entry in `options` to define a subset.
-For example, the following limits the keys of `D` to "X" and "Y":
+For example, let's assume we have a partial dictionary placeholder `D`, keyed by the category label `C`:
 
 ```{code-cell} ipython3
+D = problem.PartialDict("D", dtype=float, dict_keys=C)
+
 problem.generate_random_dataset(
     default={"value": range(1, 10)},
     options={
@@ -175,12 +160,10 @@ problem.generate_random_dataset(
 
 The above only works when you've defined the category label values using `keys`, and you must guarantee that it's a valid subset.
 
-### Limiting the number of keys of a `PartialDict` with `size`
-
-On the other hand, using `size` in the partial dictionary's options, we can specify that a random selection must be made from the valid keys (no matter how they were specified).
-In the next example, either 1 or 2 keys will be picked at random from "X", "Y" and "Z":
+On the other hand, using `size` in the partial dictionary's options, we can specify that a random selection must be made from the valid keys (no matter how they were specified):
 
 ```{code-cell} ipython3
+# either 1 or 2 keys will be picked at random:
 problem.generate_random_dataset(
     default={"value": range(1, 10)},
     options={
@@ -190,9 +173,8 @@ problem.generate_random_dataset(
 )
 ```
 
-This also works when the keys of the category label are specified with `size`. In the next example, 1, 2, 3, or 4 keys will be picked at random:
-
 ```{code-cell} ipython3
+# 1, 2, 3, or 4 keys will be picked at random:
 problem.generate_random_dataset(
     default={"value": range(1, 10)},
     options={
