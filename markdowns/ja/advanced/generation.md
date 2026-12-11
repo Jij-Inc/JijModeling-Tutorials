@@ -106,29 +106,95 @@ problem.generate_random_dataset(
 
 ## プレースホルダーの辞書
 
-カテゴリーラベル型をキーとするプレースホルダーの辞書の場合、`options`でそのカテゴリーラベルに該当するキーを定義する必要があります。カテゴリーラベルの`keys`オプションに文字列の配列を設定すると、キー集合を明示的に定義できます。たとえば、カテゴリーラベル`C`のキー集合をＸ、Ｙ、Ｚにするには以下のように書きます。
+カテゴリーラベル型をキーとするプレースホルダーの辞書の場合、`options`でそのカテゴリーラベルに該当するキーを定義する必要があります。
+以下では、カテゴリーラベル`C`と、`C`をキー集合とする全域辞書`A`および部分辞書（`PartialDict`）`D`を持つ次の問題を例に、`default`と`options`の組み合わせごとにどのような値が生成されるのかを見ていきます。
 
-```python
-{ "C": {"keys": ["X", "Y", "Z"]} }
+```{code-cell} ipython3
+problem = jm.Problem("my problem")
+C = problem.CategoryLabel("C")
+A = problem.Natural("A", dict_keys=C)
+D = problem.PartialDict("D", dtype=float, dict_keys=C)
+x = problem.BinaryVar("x", dict_keys=C)
+problem += jm.sum(C, lambda i: A[i] * x[i])
+problem += jm.sum(D.keys(), lambda i: D[i] * x[i])
 ```
 
-`C` をキー集合にしている辞書型プレースホルダーは、`keys`に渡された各文字列に対して値を生成します。範囲指定はスカラーと配列型と同じで、`default`を渡すか、各プレースホルダーの`options`で指定することができます。
+### カテゴリーラベルの`keys`でキー集合を指定する
+
+カテゴリーラベルの`keys`オプションに文字列の配列を設定すると、キー集合を明示的に定義できます。たとえば、カテゴリーラベル`C`のキー集合をＸ、Ｙ、Ｚにするには以下のように書きます。
+
+```{code-cell} ipython3
+problem.generate_random_dataset(
+    default={"value": range(1, 10)},
+    options={"C": {"keys": ["X", "Y", "Z"]}},
+)
+```
+
+`C` をキー集合にしている辞書型プレースホルダーは、`keys`に渡された各文字列に対して値を生成します。
+`PartialDict`含め、デフォルトで全辞書型プレースホルダーで全域に対して値を生成するということになっているので、上の例では`A`と`D`のどちらもＸ、Ｙ、Ｚすべてに対する値を持っています。
+
+範囲指定はスカラーと配列型と同じで、`default`を渡すか、各プレースホルダーの`options`で指定することができます。次の例では、`A`の値の範囲だけを`options`で指定しています。
+
+```{code-cell} ipython3
+problem.generate_random_dataset(
+    default={"value": range(1, 10)},
+    options={"C": {"keys": ["X", "Y", "Z"]}, "A": {"value": range(50, 100)}},
+)
+```
+
+`A`の値は`options`で指定した範囲から、`options`で指定していない`D`の値は`default`の範囲から生成されます。
+
+### カテゴリーラベルの`size`でキーの数だけを指定する
 
 生成したいインスタンスにとってカテゴリーラベルで実際に使われる文字列がなんでもよいという場合、カテゴリーラベルのオプションに`keys`ではなく、`size`を指定することも可能です（固定値も範囲指定も可）。その場合、その数だけの文字列が適当に生成されます。
 
-`PartialDict`含め、デフォルトで全辞書型プレースホルダーで全域に対して値を生成するということになっています。`PartialDict`のキーを制限したいときは、そのプレースホルダーのオプションに追加で`keys`か`size`を渡す必要があります。
-たとえば、`C`がキー集合になっている `D` プレースホルダー（`PartialDict`）がある場合は次のように書きます。
+```{code-cell} ipython3
+problem.generate_random_dataset(
+    default={"value": range(1, 10)},
+    options={"C": {"size": range(3, 10)}},
+)
+```
 
-```python
-{ "C": {"keys": ["X", "Y", "Z"]}, "D": {"keys": ["X", "Y"], "value": range(10, 100)} } }
+### `PartialDict`の`keys`でキーを制限する
+
+`PartialDict`のキーを制限したいときは、そのプレースホルダーのオプションに追加で`keys`か`size`を渡す必要があります。
+たとえば、`D`のキーをＸとＹだけに制限するには次のように書きます。
+
+```{code-cell} ipython3
+problem.generate_random_dataset(
+    default={"value": range(1, 10)},
+    options={
+        "C": {"keys": ["X", "Y", "Z"]},
+        "D": {"keys": ["X", "Y"], "value": range(10, 100)},
+    },
+)
 ```
 
 上記はカテゴリーラベルに`keys`を設定している時のみ使える書き方で、`"D"`の`keys`がキー集合の部分集合になっていないとエラーになるのでご注意ください。
 
+### `PartialDict`の`size`でキーの数を制限する
+
 一方、プレースホルダーのオプションに`size`を使うことで、キー集合の中からその数だけ任意に選ばれます。この方法だとカテゴリーラベルがどのように定義されても構いません。
-```python
-# キーが１個か２個選ばれる場合
-{ "C": {"keys": ["X", "Y", "Z"]}, "D": {"size": range(1, 3), "value": range(10, 100)} } } 
-# キーが１個から４個選ばれる場合
-{ "C": {"size": range(3, 10)}, "D": {"size": range(1, 5), "value": range(10, 100)} } } 
+次の例では、Ｘ、Ｙ、Ｚの中からキーが１個か２個選ばれます。
+
+```{code-cell} ipython3
+problem.generate_random_dataset(
+    default={"value": range(1, 10)},
+    options={
+        "C": {"keys": ["X", "Y", "Z"]},
+        "D": {"size": range(1, 3), "value": range(10, 100)},
+    },
+)
+```
+
+カテゴリーラベルのキーを`size`で指定している場合も同様です。次の例では、キーが１個から４個選ばれます。
+
+```{code-cell} ipython3
+problem.generate_random_dataset(
+    default={"value": range(1, 10)},
+    options={
+        "C": {"size": range(3, 10)},
+        "D": {"size": range(1, 5), "value": range(10, 100)},
+    },
+)
 ```
