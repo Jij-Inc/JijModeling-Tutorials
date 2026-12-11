@@ -42,9 +42,9 @@ problem
 
 #### インディケーター制約
 
-スカラーのバイナリ決定変数（`when=b`、`unless=b`）や、バイナリ決定変数と静的な `0` または `1` との等値比較（`when=(b == 1)`、`when=(b == 0)`、`unless=(b == 1)`、`unless=(b == 0)`）を渡すと、制約が OMMX のインディケーター制約としてコンパイルされます。
+スカラーのバイナリ決定変数（`when=b`、`unless=b`）や、バイナリ決定変数とリテラルの `0` または `1` との等値比較（`when=(b == 1)`、`when=(b == 0)`、`unless=(b == 1)`、`unless=(b == 0)`）を渡すと、制約が OMMX のインディケーター制約としてコンパイルされます。
 添字付き制約では、添字ごとの条件関数（たとえば `when=lambda i: open_[i]`）や、全体に共通のスカラー条件を指定できます。
-$\LaTeX$ 出力では、条件付き制約は $\Rightarrow$ を用いて表示されます。
+$\LaTeX$ 出力では、条件付き制約は $\implies$ を用いて表示されます。
 
 ```{code-cell} ipython3
 import jijmodeling as jm
@@ -79,31 +79,31 @@ instance = problem.eval({"N": 2, "cap": [30.0, 50.0]})
 print("active_constraints:", instance.active_constraints)
 ```
 
-バイナリ決定変数と比較する有効化値には、インスタンスデータから評価される静的なプレースホルダー式も指定できます（評価結果は `0` または `1` である必要があり、それ以外の値になると {external+api_reference:doc}`E-CE0024 <error_codes/error/E-CE0024>` エラーが発生します）。
+リテラルの `0` または `1` と明示的に比較する形式も指定できます（それ以外の値と比較すると {external+api_reference:doc}`E-MD0012 <error_codes/error/E-MD0012>` エラーが発生します）。
 
 ```{code-cell} ipython3
 p2 = jm.Problem("Activation value example")
-target = p2.Integer("target")
 b = p2.BinaryVar("b")
 x = p2.ContinuousVar("x", lower_bound=0, upper_bound=10)
 
 p2 += p2.Constraint("active_when_zero", x <= 2, when=(b == 0))
-p2 += p2.Constraint("active_on_target", x >= 5, when=(b == target))
+p2 += p2.Constraint("active_when_one", x >= 5, when=(b == 1))
 
-inst2 = p2.eval({"target": 1})
+inst2 = p2.eval({})
 print("active_constraints:", inst2.active_constraints)
 ```
 
 インディケーターのトリガー変数が `fixed_variables` で固定された場合、インディケーター制約は自動的に単純化されます。有効化値に固定された制約は通常の有効な制約になり、もう一方の値に固定された制約は `skip_feasibility_check=True` が付いた無効な制約（`inactive_constraints`）に移され、実行可能性の判定には影響しません。
 
 ```{code-cell} ipython3
-inst_fixed = p2.eval({"target": 1}, fixed_variables={"b": 1})
+inst_fixed = p2.eval({}, fixed_variables={"b": 1})
 print("active_constraints:", inst_fixed.active_constraints)
 print("inactive_constraints:", inst_fixed.inactive_constraints)
 ```
 
 なお、バイナリ決定変数によるインディケーター制約には OMMX Python SDK 3 が必要です。OMMX Python SDK 2.9 の環境でインディケーター制約を含むモデルを評価すると、{external+api_reference:doc}`E-OM0003 <error_codes/error/E-OM0003>` エラーが発生します。
 また、条件付き制約は one-hot 制約・SOS1 制約の自動検出の対象外となります。
+{py:meth}`Compiler.eval_constraints <jijmodeling.Compiler.eval_constraints>` で制約を個別に評価する場合も、OMMX Python SDK 3 では各行の種類に応じた型（`ommx.Constraint`、`ommx.IndicatorConstraint`、または `skip_feasibility_check=True` の付いた `ommx.InactiveConstraint`）のリストが返されます。SDK 2.9 では静的条件で無効になった行は結果から省かれ、バイナリ決定変数によるインディケーター制約では {external+api_reference:doc}`E-OM0003 <error_codes/error/E-OM0003>` エラーが発生します。
 
 #### 静的な真偽値による制約フィルタリング
 
