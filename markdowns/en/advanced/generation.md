@@ -172,9 +172,10 @@ problem.generate_random_dataset(
 )
 ```
 
-Note that if a problem has a category label, you must specify either `keys` (including the shorthand of passing a list directly) or `size` for that category label in `options`.
-If neither is specified, an error occurs.
-You also cannot use `default` as a substitute.
+Note that if a problem has a category label, you must include an entry for that category label in `options`.
+Omitting the entry causes an error, and you cannot use `default` as a substitute.
+However, you can omit both `keys` and `size` within that entry, such as `options={"C": {}}`.
+If both are omitted, the number of elements is chosen at random from the default `range(1, 6)` (at least 1 and less than 6), and the labels are generated automatically.
 
 As said above, values will be generated for each key in each dictionary-like placeholder. This is still true for _partial_ dictionaries: by default, all keys are used. To limit the amount of keys used in a partial placeholder, we additionally pass either `keys` or `size` as part of that placeholder's entry in `options` to define a subset.
 
