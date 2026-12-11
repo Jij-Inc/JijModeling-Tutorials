@@ -63,7 +63,7 @@ Python's built-in {py:class}`range <range>` is equivalent to {py:func}`jijmodeli
 Generated values fall within the interval given by `value`, and only values that match the type of the corresponding placeholder are generated.
 For example, even if you pass a range that includes negative numbers, like `(-10, 10)`, for a natural-number placeholder, only natural numbers from 0 up to (but not including) 10 are generated.
 
-`options` takes a Python dictionary whose keys are placeholder names and whose values are the generation options for the corresponding placeholder.
+`options` takes a Python dictionary whose keys are placeholder names and whose values specify how values should be generated.
 Below, we'll go through concrete examples of how to specify `options`.
 
 When the target placeholder is a scalar, the `value` option alone is enough:
