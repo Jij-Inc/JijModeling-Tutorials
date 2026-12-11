@@ -6,7 +6,7 @@ jupytext:
     format_version: 0.13
     jupytext_version: 1.19.8
 kernelspec:
-  display_name: .venv
+  display_name: Python 3 (ipykernel)
   language: python
   name: python3
 ---
@@ -19,9 +19,20 @@ kernelspec:
 
 +++
 
-### 機能 1
+### 機能 1：$\LaTeX$ 出力での平方根の表示
 
-+++
+本リリースからは指数が `0.5` のべき乗が、$\LaTeX$ 出力で{py:func}`jm.sqrt <jijmodeling.sqrt>` と同じく平方根として表示されるようになりました。
+
+```{code-cell} ipython3
+import jijmodeling as jm
+
+problem = jm.Problem("Square root example")
+N = problem.Natural("N")
+a = problem.Float("a", shape=(N,))
+x = problem.ContinuousVar("x", shape=(N,), lower_bound=0, upper_bound=10)
+problem += jm.sum(N, lambda i: (a[i] * x[i]) ** 0.5)
+problem
+```
 
 ## バグ修正
 
