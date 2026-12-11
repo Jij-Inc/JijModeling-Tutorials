@@ -15,11 +15,11 @@ kernelspec:
 
 {py:class}`~jijmodeling.Problem`には、 問題のスキーマ（つまり、プレースホルダー）に基づいたインスタンスデータのランダム生成が行えるメソッドがあります。本章では、そのランダム生成における設定などを説明します。
 
-メソッドは２つあり、以下の通りになります。
+メソッドは$2$つあり、以下の通りになります。
 - {py:meth}`Problem.generate_random_dataset <jijmodeling.Problem.generate_random_dataset>` は、{py:meth}`Problem.eval() <jijmodeling.Problem.eval>` に渡すインスタンスデータを返します。
 - {py:meth}`Problem.generate_random_instance <jijmodeling.Problem.generate_random_instance>` は、 同じくデータを生成するが、 OMMX インスタンスとして返します。 {py:meth}`generate_random_dataset <jijmodeling.Problem.generate_random_dataset>`で取得したインスタンスデータをそのまま{py:meth}`Problem.eval() <jijmodeling.Problem.eval>`に渡すのと同じです。
 
-上記メソッドの生成に関する引数は共通で、`default` と `options` と `seed` の３つです。さらに{py:meth}`generate_random_instance <jijmodeling.Problem.generate_random_instance>`は{py:meth}`Problem.eval <jijmodeling.Problem.eval>`の引数にも対応しています（`prune_unused_dec_vars`、`constraint_detection`など）。
+上記メソッドの生成に関する引数は共通で、`default` と `options` と `seed` の$3$つです。さらに{py:meth}`generate_random_instance <jijmodeling.Problem.generate_random_instance>`は{py:meth}`Problem.eval <jijmodeling.Problem.eval>`の引数にも対応しています（`prune_unused_dec_vars`、`constraint_detection`など）。
 
 `seed`パラメータは、乱数生成の初期化に使われる乱数シードです。インスタンス生成に再現性を求める場合に使えます。
 
@@ -53,7 +53,7 @@ problem.generate_random_dataset(default={"value": range(1, 10)})
 
 上記の例では、`options`がないため、 `A`と`B`の値の生成時は、`default`が参照されます。{py:class}`range <range>`の区間内でそれぞれ別の値が生成されます。
 
-今回使った Python 組み込みの {py:class}`range <range>` は左閉右開になっています（つまり、 `range(1,4)` の場合、１、２、３が入って、４は入らない）。{py:mod}`jijmodeling.generation` では、 開区間の{py:func}`jijmodeling.generation.open`や左有界（上界が無限大）の{py:func}`jijmodeling.generation.at_least`など、違うスタイルの範囲を定義するための関数を提供しています。 Python 組み込みの {py:class}`range <range>` は {py:func}`jijmodeling.generation.closed_open`と同じになります。
+今回使った Python 組み込みの {py:class}`range <range>` は左閉右開になっています（つまり、 `range(1,4)` の場合、$1$、$2$、$3$が入って、$4$は入らない）。{py:mod}`jijmodeling.generation` では、 開区間の{py:func}`jijmodeling.generation.open`や左有界（上界が無限大）の{py:func}`jijmodeling.generation.at_least`など、違うスタイルの範囲を定義するための関数を提供しています。 Python 組み込みの {py:class}`range <range>` は {py:func}`jijmodeling.generation.closed_open`と同じになります。
 
 生成された値はプレースホルダーの型に則します。つまり、自然数のプレースホルダーがあった場合、`(-10, 10)` など負数を含む範囲を渡しても、生成されるのは自然数のみです。
 
@@ -106,7 +106,7 @@ problem.generate_random_dataset(
 
 ## プレースホルダーの辞書
 
-カテゴリーラベル型をキーとするプレースホルダーの辞書の場合、`options`でそのカテゴリーラベルに該当するキーを定義する必要があります。カテゴリーラベルの`keys`オプションに文字列の配列を設定すると、キー集合を明示的に定義できます。たとえば、カテゴリーラベル`C`のキー集合をＸ、Ｙ、Ｚにするには以下のように書きます。
+カテゴリーラベル型をキーとするプレースホルダーの辞書の場合、`options`でそのカテゴリーラベルに該当するキーを定義する必要があります。カテゴリーラベルの`keys`オプションに文字列の配列を設定すると、キー集合を明示的に定義できます。たとえば、カテゴリーラベル`C`のキー集合を$X$、$Y$、$Z$にするには以下のように書きます。
 
 ```{code-cell} ipython3
 problem = jm.Problem("my problem")
@@ -159,7 +159,7 @@ problem.generate_random_dataset(
 一方、プレースホルダーのオプションに`size`を使うことで、キー集合の中からその数だけ任意に選ばれます。この方法だとカテゴリーラベルがどのように定義されても構いません。
 
 ```{code-cell} ipython3
-# キーが１個か２個選ばれる場合
+# キーが 1 個か 2 個選ばれる場合
 problem.generate_random_dataset(
     default={"value": range(1, 10)},
     options={
@@ -170,7 +170,7 @@ problem.generate_random_dataset(
 ```
 
 ```{code-cell} ipython3
-# キーが１個から４個選ばれる場合
+# キーが 1 個から 4 個選ばれる場合
 problem.generate_random_dataset(
     default={"value": range(1, 10)},
     options={
