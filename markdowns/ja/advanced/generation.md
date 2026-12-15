@@ -15,9 +15,10 @@ kernelspec:
 
 {py:class}`~jijmodeling.Problem`には、 問題のスキーマ（つまり、プレースホルダー）に基づいたインスタンスデータのランダム生成が行えるメソッドがあります。本章では、そのランダム生成における設定などを説明します。
 
-メソッドは二つあり、以下の通りになります。
+メソッドは二つあり、挙動はそれぞれ以下の通りです。
+
 - {py:meth}`Problem.generate_random_dataset <jijmodeling.Problem.generate_random_dataset>` は、{py:meth}`Problem.eval() <jijmodeling.Problem.eval>` に渡すインスタンスデータを返します。
-- {py:meth}`Problem.generate_random_instance <jijmodeling.Problem.generate_random_instance>` は、同じくデータを生成しますが、OMMX インスタンスとして返します。 {py:meth}`generate_random_dataset <jijmodeling.Problem.generate_random_dataset>`で取得したインスタンスデータをそのまま{py:meth}`Problem.eval() <jijmodeling.Problem.eval>`に渡すのと同じです。
+- {py:meth}`Problem.generate_random_instance <jijmodeling.Problem.generate_random_instance>` は OMMX インスタンスとして返します。 {py:meth}`generate_random_dataset <jijmodeling.Problem.generate_random_dataset>`で取得したインスタンスデータをそのまま{py:meth}`Problem.eval() <jijmodeling.Problem.eval>`に渡すのと同じです。
 
 上記メソッドの生成に関する引数は共通で、`default` と `options` と `seed` の三つです。さらに{py:meth}`generate_random_instance <jijmodeling.Problem.generate_random_instance>`は{py:meth}`Problem.eval <jijmodeling.Problem.eval>`の引数にも対応しています（`prune_unused_dec_vars`、`constraint_detection`など）。
 
