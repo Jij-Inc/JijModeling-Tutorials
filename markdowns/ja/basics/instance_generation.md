@@ -90,7 +90,7 @@ instance_data = {"N": N_data, "W": W_data, "v": v_data, "w": w_data, "s": s_data
 
 {py:meth}`Problem.generate_random_dataset <jijmodeling.Problem.generate_random_dataset>` メソッドや
 {py:meth}`Problem.generate_random_instance <jijmodeling.Problem.generate_random_instance>` メソッドを使うと、ランダムなインスタンスデータを生成できます。
-詳しくは API ドキュメントや、今後公開予定の発展的トピックのチュートリアルを参照してください。
+詳しい使い方は、発展的な話題として {doc}`../advanced/generation` で紹介しています。
 :::
 
 +++
