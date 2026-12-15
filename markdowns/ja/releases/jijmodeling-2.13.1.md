@@ -11,7 +11,7 @@ kernelspec:
   name: python3
 ---
 
-# JijModeling X.XX.X リリースノート
+# JijModeling 2.13.1 リリースノート
 
 +++
 
@@ -170,7 +170,3 @@ B.ndim
 
 `shape` と同時に `ndim` を指定した場合も、これまでは `1` を基準に照合されていたため、`problem.Float("C", ndim=1, shape=(A + 1).shape())` が受理され、`ndim=2` は `ModelingError`（{external+api_reference:doc}`E-MD0000 <error_codes/error/E-MD0000>`）になっていました。
 本リリースからは式が表すシェイプの次元数と照合されるようになり、`ndim=2` が受理され、`ndim=1` は `ModelingError`（E-MD0000）になります。
-
-## その他の変更
-
-- 変更 1：
