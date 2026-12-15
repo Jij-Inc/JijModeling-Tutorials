@@ -129,9 +129,9 @@ print("inactive_constraints:", inst3.inactive_constraints)
 
 +++
 
-### バグ修正1：
+### バグ修正 1：
 
 
 ## その他の変更
 
-- 変更1：
+- 変更 1：
