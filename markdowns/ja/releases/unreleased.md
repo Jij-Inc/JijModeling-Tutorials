@@ -102,7 +102,6 @@ print("inactive_constraints:", inst_fixed.inactive_constraints)
 ```
 
 なお、バイナリ決定変数によるインディケーター制約には OMMX Python SDK 3 が必要です。OMMX Python SDK 2.9 の環境でインディケーター制約を含むモデルを評価すると、{external+api_reference:doc}`E-OM0003 <error_codes/error/E-OM0003>` エラーが発生します。
-また、条件付き制約は one-hot 制約・SOS1 制約の自動検出の対象外となります。
 {py:meth}`Compiler.eval_constraints <jijmodeling.Compiler.eval_constraints>` で制約を個別に評価する場合も、OMMX Python SDK 3 では各行の種類に応じた型（`ommx.Constraint`、`ommx.IndicatorConstraint`、または `skip_feasibility_check=True` の付いた `ommx.InactiveConstraint`）のリストが返されます。SDK 2.9 では静的条件で無効になった行は結果から省かれ、バイナリ決定変数によるインディケーター制約では {external+api_reference:doc}`E-OM0003 <error_codes/error/E-OM0003>` エラーが発生します。
 
 #### 静的な真偽値による制約フィルタリング

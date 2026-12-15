@@ -102,7 +102,6 @@ print("inactive_constraints:", inst_fixed.inactive_constraints)
 ```
 
 Note that binary indicator constraints require OMMX Python SDK 3; evaluating a model containing binary indicator constraints on OMMX Python SDK 2.9 raises {external+api_reference:doc}`E-OM0003 <error_codes/error/E-OM0003>`.
-In addition, conditional constraints are excluded from automatic one-hot and SOS1 constraint detection.
 When evaluating individual constraints with {py:meth}`Compiler.eval_constraints <jijmodeling.Compiler.eval_constraints>`, OMMX Python SDK 3 returns each row as its corresponding type (`ommx.Constraint`, `ommx.IndicatorConstraint`, or `ommx.InactiveConstraint` with `skip_feasibility_check=True`); on SDK 2.9, disabled rows are omitted and binary indicator constraints raise {external+api_reference:doc}`E-OM0003 <error_codes/error/E-OM0003>`.
 
 #### Static Boolean constraint filtering
