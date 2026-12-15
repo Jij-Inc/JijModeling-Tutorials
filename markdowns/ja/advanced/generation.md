@@ -15,11 +15,11 @@ kernelspec:
 
 {py:class}`~jijmodeling.Problem`には、 問題のスキーマ（つまり、プレースホルダー）に基づいたインスタンスデータのランダム生成が行えるメソッドがあります。本章では、そのランダム生成における設定などを説明します。
 
-メソッドは$2$つあり、以下の通りになります。
+メソッドは二つあり、以下の通りになります。
 - {py:meth}`Problem.generate_random_dataset <jijmodeling.Problem.generate_random_dataset>` は、{py:meth}`Problem.eval() <jijmodeling.Problem.eval>` に渡すインスタンスデータを返します。
 - {py:meth}`Problem.generate_random_instance <jijmodeling.Problem.generate_random_instance>` は、同じくデータを生成しますが、OMMX インスタンスとして返します。 {py:meth}`generate_random_dataset <jijmodeling.Problem.generate_random_dataset>`で取得したインスタンスデータをそのまま{py:meth}`Problem.eval() <jijmodeling.Problem.eval>`に渡すのと同じです。
 
-上記メソッドの生成に関する引数は共通で、`default` と `options` と `seed` の$3$つです。さらに{py:meth}`generate_random_instance <jijmodeling.Problem.generate_random_instance>`は{py:meth}`Problem.eval <jijmodeling.Problem.eval>`の引数にも対応しています（`prune_unused_dec_vars`、`constraint_detection`など）。
+上記メソッドの生成に関する引数は共通で、`default` と `options` と `seed` の三つです。さらに{py:meth}`generate_random_instance <jijmodeling.Problem.generate_random_instance>`は{py:meth}`Problem.eval <jijmodeling.Problem.eval>`の引数にも対応しています（`prune_unused_dec_vars`、`constraint_detection`など）。
 
 `seed`パラメータは、乱数生成の初期化に使われる乱数シードです。インスタンス生成に再現性を求める場合に使えます。
 
@@ -150,7 +150,7 @@ problem.generate_random_dataset(
 カテゴリーラベルの具体的な要素は指定せずに要素数だけを指定したい場合は、`size` をキーに持つ辞書を渡すことで指定できます。
 カテゴリーラベルの `size` パラメータも、配列の `size` と同様の記法で区間や定数で指定できます。
 
-次の例では、`C` はちょうど$5$つの要素を持つカテゴリーラベルとなります：
+次の例では、`C` はちょうど五つの要素を持つカテゴリーラベルとなります：
 
 ```{code-cell} ipython3
 problem.generate_random_dataset(
