@@ -23,17 +23,6 @@ import jijmodeling as jm
 
 +++
 
-#### Plain API
-
-```{code-cell} ipython3
-problem = jm.Problem("BasicSum")
-N = problem.Natural("N")
-x = problem.BinaryVar("x", shape=(N,))
-problem += x.sum()
-
-problem
-```
-
 #### Decorator API
 
 ```{code-cell} ipython3
@@ -46,21 +35,20 @@ def problem(problem: jm.DecoratedProblem):
 problem
 ```
 
-### Weighted sum of decision variables
-
-+++
-
 #### Plain API
 
 ```{code-cell} ipython3
-problem = jm.Problem("WeightedSum")
-a = problem.Float("a", ndim=1)
-N = problem.NamedExpr("N", a.len_at(0))
+problem = jm.Problem("BasicSum")
+N = problem.Natural("N")
 x = problem.BinaryVar("x", shape=(N,))
-problem += jm.sum(a * x)
+problem += x.sum()
 
 problem
 ```
+
+### Weighted sum of decision variables
+
++++
 
 #### Decorator API
 
@@ -75,21 +63,21 @@ def problem(problem: jm.DecoratedProblem):
 problem
 ```
 
-### Sum of decision variables along an index set
-
-+++
-
 #### Plain API
 
 ```{code-cell} ipython3
-problem = jm.Problem("SumAlongSet")
-N = problem.Natural("N")
+problem = jm.Problem("WeightedSum")
+a = problem.Float("a", ndim=1)
+N = problem.NamedExpr("N", a.len_at(0))
 x = problem.BinaryVar("x", shape=(N,))
-C = problem.Natural("C", ndim=1, less_than=N)
-problem += jm.sum(jm.map(lambda i: x[i], C))
+problem += jm.sum(a * x)
 
 problem
 ```
+
+### Sum of decision variables along an index set
+
++++
 
 #### Decorator API
 
@@ -104,21 +92,21 @@ def problem(problem: jm.DecoratedProblem):
 problem
 ```
 
-### Sum of decision variables over an edge set
-
-+++
-
 #### Plain API
 
 ```{code-cell} ipython3
-problem = jm.Problem("SumAlongEdgeSet")
-V = problem.Natural("V")
-E = problem.Graph("E", dtype=V)
-x = problem.BinaryVar("x", shape=(V,))
-problem += jm.map(lambda i, j: x[i] * x[j], E).sum()
+problem = jm.Problem("SumAlongSet")
+N = problem.Natural("N")
+x = problem.BinaryVar("x", shape=(N,))
+C = problem.Natural("C", ndim=1, less_than=N)
+problem += jm.sum(jm.map(lambda i: x[i], C))
 
 problem
 ```
+
+### Sum of decision variables over an edge set
+
++++
 
 #### Decorator API
 
@@ -133,9 +121,34 @@ def problem(problem: jm.DecoratedProblem):
 problem
 ```
 
+#### Plain API
+
+```{code-cell} ipython3
+problem = jm.Problem("SumAlongEdgeSet")
+V = problem.Natural("V")
+E = problem.Graph("E", dtype=V)
+x = problem.BinaryVar("x", shape=(V,))
+problem += jm.map(lambda i, j: x[i] * x[j], E).sum()
+
+problem
+```
+
 ### Conditional sum
 
 +++
+
+#### Decorator API
+
+```{code-cell} ipython3
+@jm.Problem.define("ConditionalSum")
+def problem(problem: jm.DecoratedProblem):
+    N = problem.Natural()
+    J = problem.Float(shape=(N, N))
+    x = problem.BinaryVar(shape=(N,))
+    problem += jm.sum(J[i, j] * x[i] * x[j] for i in N for j in N if i > j)
+
+problem
+```
 
 #### Plain API
 
@@ -152,22 +165,21 @@ problem += jm.map(
 problem
 ```
 
-#### Decorator API
-
-```{code-cell} ipython3
-@jm.Problem.define("ConditionalSum")
-def problem(problem: jm.DecoratedProblem):
-    N = problem.Natural()
-    J = problem.Float(shape=(N, N))
-    x = problem.BinaryVar(shape=(N,))
-    problem += jm.sum(J[i, j] * x[i] * x[j] for i in N for j in N if i > j)
-
-problem
-```
-
 ### Sum excluding diagonal elements of a matrix
 
 +++
+
+#### Decorator API
+
+```{code-cell} ipython3
+@jm.Problem.define("NonDiagonalSum")
+def problem(problem: jm.DecoratedProblem):
+    N = problem.Natural()
+    J = problem.Float(shape=(N, N)) 
+    problem += jm.sum(J[i, j] for i in N for j in N if i != j)
+
+problem
+```
 
 #### Plain API
 
@@ -183,34 +195,9 @@ problem += jm.map(
 problem
 ```
 
-#### Decorator API
-
-```{code-cell} ipython3
-@jm.Problem.define("NonDiagonalSum")
-def problem(problem: jm.DecoratedProblem):
-    N = problem.Natural()
-    J = problem.Float(shape=(N, N)) 
-    problem += jm.sum(J[i, j] for i in N for j in N if i != j)
-
-problem
-```
-
 ### Sum depending on another index
 
 +++
-
-#### Plain API
-
-```{code-cell} ipython3
-problem = jm.Problem("DependentSum")
-N = problem.Natural("N")
-x = problem.BinaryVar("x", shape=(N,))
-a = problem.Natural("a", ndim=1, less_than=N + 1)
-M = problem.NamedExpr("M", a.len_at(0))
-problem += jm.sum(jm.flat_map(lambda i: a[i].map(lambda j: x[j]), M))
-
-problem
-```
 
 #### Decorator API
 
@@ -226,22 +213,24 @@ def problem(problem: jm.DecoratedProblem):
 problem
 ```
 
+#### Plain API
+
+```{code-cell} ipython3
+problem = jm.Problem("DependentSum")
+N = problem.Natural("N")
+x = problem.BinaryVar("x", shape=(N,))
+a = problem.Natural("a", ndim=1, less_than=N + 1)
+M = problem.NamedExpr("M", a.len_at(0))
+problem += jm.sum(jm.flat_map(lambda i: a[i].map(lambda j: x[j]), M))
+
+problem
+```
+
 ## Constraints
 
 ### One-hot constraint
 
 +++
-
-#### Plain API
-
-```{code-cell} ipython3
-problem = jm.Problem("OneHot")
-N = problem.Natural("N")
-x = problem.BinaryVar("x", shape=(N,))
-problem += problem.Constraint("onehot", x.sum() == 1)
-
-problem
-```
 
 #### Decorator API
 
@@ -255,21 +244,20 @@ def problem(problem: jm.DecoratedProblem):
 problem
 ```
 
-### K-hot constraint
-
-+++
-
 #### Plain API
 
 ```{code-cell} ipython3
-problem = jm.Problem("KHot")
+problem = jm.Problem("OneHot")
 N = problem.Natural("N")
-K = problem.Natural("K")
 x = problem.BinaryVar("x", shape=(N,))
-problem += problem.Constraint("k_hot", x.sum() == K)
+problem += problem.Constraint("onehot", x.sum() == 1)
 
 problem
 ```
+
+### K-hot constraint
+
++++
 
 #### Decorator API
 
@@ -284,22 +272,21 @@ def problem(problem: jm.DecoratedProblem):
 problem
 ```
 
-### K-hot constraint per column of a 2D binary variable
-
-+++
-
 #### Plain API
 
 ```{code-cell} ipython3
-problem = jm.Problem("2D K-Hot")
-K = problem.Natural("K", ndim=1)
-N = problem.NamedExpr("N", K.len_at(0))
-M = problem.Natural("M")
-x = problem.BinaryVar("x", shape=(N, M))
-problem += problem.Constraint("2d k-hot", x.sum(axis=1) == K)
+problem = jm.Problem("KHot")
+N = problem.Natural("N")
+K = problem.Natural("K")
+x = problem.BinaryVar("x", shape=(N,))
+problem += problem.Constraint("k_hot", x.sum() == K)
 
 problem
 ```
+
+### K-hot constraint per column of a 2D binary variable
+
++++
 
 #### Decorator API
 
@@ -315,25 +302,22 @@ def problem(problem: jm.DecoratedProblem):
 problem
 ```
 
-### K-hot constraint over each set
-
-+++
-
 #### Plain API
 
 ```{code-cell} ipython3
-problem = jm.Problem("KHotOverSet")
-N = problem.Natural("N")
-C = problem.Natural("C", jagged=True, ndim=2, less_than=N)
-M = problem.NamedExpr("M", C.len_at(0))
-K = problem.Natural("K", shape=(M,))
-x = problem.BinaryVar("x", shape=(N,))
-problem += problem.Constraint(
-    "k-hot_constraint", lambda a: C[a].map(lambda i: x[i]).sum() == K[a], domain=M
-)
+problem = jm.Problem("2D K-Hot")
+K = problem.Natural("K", ndim=1)
+N = problem.NamedExpr("N", K.len_at(0))
+M = problem.Natural("M")
+x = problem.BinaryVar("x", shape=(N, M))
+problem += problem.Constraint("2d k-hot", x.sum(axis=1) == K)
 
 problem
 ```
+
+### K-hot constraint over each set
+
++++
 
 #### Decorator API
 
@@ -341,7 +325,7 @@ problem
 @jm.Problem.define("KHotOverSet")
 def problem(problem: jm.DecoratedProblem):
     N = problem.Natural()
-    C = problem.Natural(jagged=True, ndim=2, less_than=N)
+    C = problem.Placeholder(ndim=1, dtype=jm.DataType.STREAM[N])
     M = problem.NamedExpr(C.len_at(0))
     K = problem.Natural(shape=(M,))
     x = problem.BinaryVar(shape=(N,))
@@ -352,22 +336,25 @@ def problem(problem: jm.DecoratedProblem):
 problem
 ```
 
-### Linear inequality
-
-+++
-
 #### Plain API
 
 ```{code-cell} ipython3
-problem = jm.Problem("LinearInequality")
-w = problem.Float("w", ndim=1)
-N = problem.NamedExpr("N", w.len_at(0))
-W = problem.Float("W")
+problem = jm.Problem("KHotOverSet")
+N = problem.Natural("N")
+C = problem.Placeholder("C", ndim=1, dtype=jm.DataType.STREAM[N])
+M = problem.NamedExpr("M", C.len_at(0))
+K = problem.Natural("K", shape=(M,))
 x = problem.BinaryVar("x", shape=(N,))
-problem += problem.Constraint("weight", (w * x).sum() <= W)
+problem += problem.Constraint(
+    "k-hot_constraint", lambda a: C[a].map(lambda i: x[i]).sum() == K[a], domain=M
+)
 
 problem
 ```
+
+### Linear inequality
+
++++
 
 #### Decorator API
 
@@ -383,23 +370,22 @@ def problem(problem: jm.DecoratedProblem):
 problem
 ```
 
-### SOS1 inequality constraint
-
-+++
-
 #### Plain API
 
 ```{code-cell} ipython3
-problem = jm.Problem("SOS-1")
-N = problem.Natural("N")
-M = problem.Float("M", shape=(N,))
-a = problem.ContinuousVar("a", shape=N, lower_bound=0, upper_bound=M)
-x = problem.BinaryVar("x", shape=N)
-problem += problem.Constraint("SOS1", x.sum() <= 1)
-problem += problem.Constraint("Big-M", a <= M * x)
+problem = jm.Problem("LinearInequality")
+w = problem.Float("w", ndim=1)
+N = problem.NamedExpr("N", w.len_at(0))
+W = problem.Float("W")
+x = problem.BinaryVar("x", shape=(N,))
+problem += problem.Constraint("weight", (w * x).sum() <= W)
 
 problem
 ```
+
+### SOS1 inequality constraint
+
++++
 
 #### Decorator API
 
@@ -416,30 +402,23 @@ def problem(problem: jm.DecoratedProblem):
 problem
 ```
 
-### Big-M inequality constraint
-
-+++
-
 #### Plain API
 
 ```{code-cell} ipython3
-problem = jm.Problem("BigM")
+problem = jm.Problem("SOS-1")
 N = problem.Natural("N")
-c = problem.Float("c", shape=(N, N))
-M = problem.Float("M")
-x = problem.BinaryVar("x", shape=(N, N))
-e = problem.Float("e", shape=(N,))
-l = problem.Float("l", shape=(N,))
-t = problem.IntegerVar("t", shape=(N,), lower_bound=e, upper_bound=l)
-non_diagonals = jm.product(N, N).filter(lambda i, j: i != j)
-problem += problem.Constraint(
-    "Big-M",
-    lambda i, j: t[i] + c[i, j] - M * (1 - x[i, j]) <= t[j],
-    domain=non_diagonals,
-)
+M = problem.Float("M", shape=(N,))
+a = problem.ContinuousVar("a", shape=N, lower_bound=0, upper_bound=M)
+x = problem.BinaryVar("x", shape=N)
+problem += problem.Constraint("SOS1", x.sum() <= 1)
+problem += problem.Constraint("Big-M", a <= M * x)
 
 problem
 ```
+
+### Big-M inequality constraint
+
++++
 
 #### Decorator API
 
@@ -448,20 +427,41 @@ problem
 def problem(problem: jm.DecoratedProblem):
     N = problem.Natural()
     c = problem.Float(shape=(N, N))
-    M = problem.Float()
     x = problem.BinaryVar(shape=(N, N))
     e = problem.Float(shape=(N,))
     l = problem.Float(shape=(N,))
     t = problem.IntegerVar(shape=(N,), lower_bound=e, upper_bound=l)
+    M = problem.NamedExpr(jm.genarray(l[i] + c[i, j] - e[j] for i, j in (N, N)))
     problem += problem.Constraint(
         "Big-M",
         (
-            t[i] + c[i, j] - M * (1 - x[i, j]) <= t[j]
+            t[i] + c[i, j] - M[i, j] * (1 - x[i, j]) <= t[j]
             for i in N
             for j in N
             if i != j
         ),
     )
+
+problem
+```
+
+#### Plain API
+
+```{code-cell} ipython3
+problem = jm.Problem("BigM")
+N = problem.Natural("N")
+c = problem.Float("c", shape=(N, N))
+x = problem.BinaryVar("x", shape=(N, N))
+e = problem.Float("e", shape=(N,))
+l = problem.Float("l", shape=(N,))
+t = problem.IntegerVar("t", shape=(N,), lower_bound=e, upper_bound=l)
+M = problem.NamedExpr("M", jm.genarray(lambda i, j: l[i] + c[i, j] - e[j], (N, N)))
+non_diagonals = jm.product(N, N).filter(lambda i, j: i != j)
+problem += problem.Constraint(
+    "Big-M",
+    lambda i, j: t[i] + c[i, j] - M[i, j] * (1 - x[i, j]) <= t[j],
+    domain=non_diagonals,
+)
 
 problem
 ```
