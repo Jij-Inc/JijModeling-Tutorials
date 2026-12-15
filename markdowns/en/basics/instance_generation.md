@@ -247,6 +247,8 @@ JIJMODELING_LOG=jijmodeling_ommx_compiler=debug python my_model.py
 At the `trace` level, it reports for each candidate whether it was accepted, with the reason when it was not.
 
 With `jijmodeling_constraint_detection=debug`, the time spent in each phase of the detection is reported as well.
+A component can also be a module within it, such as `jijmodeling_ommx_compiler::compiler::logging`.
+Instead of a component, `[constraint_detection]` or `[promotion]` selects the logs of every component written while JijModeling detects the constraints or has OMMX promote them, for example `JIJMODELING_LOG=[constraint_detection]=debug`.
 Setting `JIJMODELING_LOG_FORMAT=json` in addition writes each log entry as one line of JSON.
 :::
 

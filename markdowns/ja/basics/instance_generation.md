@@ -225,6 +225,8 @@ JIJMODELING_LOG=jijmodeling_ommx_compiler=debug python my_model.py
 レベルを `trace` にすると、候補ごとに、採用されたかどうかと、採用されなかった場合はその理由が出力されます。
 
 `jijmodeling_constraint_detection=debug` を指定すると、制約検出の各段階にかかった時間も出力されます。
+コンポーネントの代わりに、`jijmodeling_ommx_compiler::compiler::logging` のようにその中のモジュールも指定できます。
+また、コンポーネントの代わりに `[constraint_detection]` や `[promotion]` を指定すると、JijModeling が制約を検出している間や、OMMX に昇格させている間に出力された、すべてのコンポーネントのログが出力されます。たとえば `JIJMODELING_LOG=[constraint_detection]=debug` のように指定します。
 `JIJMODELING_LOG_FORMAT=json` を併せて設定すると、各ログが一行の JSON として出力されます。
 :::
 
