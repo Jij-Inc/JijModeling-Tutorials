@@ -75,7 +75,7 @@ In addition, the IDs returned by `get_named_function_id_by_name` changed on ever
 Because no exception was raised, you could unknowingly read the value of the wrong expression.
 
 Starting with this release, named function IDs remain the same across calls as long as you use the same `Compiler`, just like decision variable and constraint IDs.
-Each instance contains only the named functions for expressions marked to be saved in the evaluated `Problem`, with no duplicates, and `extract_named_functions` returns the correct values.
+Each instance contains the named functions for the expressions marked to be saved, with no duplicates, and `extract_named_functions` returns the correct values.
 
 ```{code-cell} ipython3
 import jijmodeling as jm
@@ -102,6 +102,24 @@ In earlier releases, running this code produced the following output:
 ```
 
 On the second call, the named function for `weight` was duplicated, and the ID `1` returned for `cost` was actually the ID of `weight`.
+
+In addition, starting with this release, if the expressions with `save_in_ommx=True` do not match between the `Problem` passed to `eval_problem` and the `Compiler`, `eval_problem` raises `ModelingError` ({external+api_reference:doc}`E-CE0023 <error_codes/error/E-CE0023>`) without evaluating anything.
+A mismatch occurs when an expression marked to be saved exists only in the `Problem`, exists only in the `Compiler`, or has the same name with a different definition.
+The error message lists the names of the affected expressions grouped into these three categories.
+Even if this exception is raised, you can continue using the `Compiler` as is.
+
+Because a `Compiler` holds the contents of the `Problem` as it was when created, adding an expression with `save_in_ommx=True` to the same `Problem` after creating the `Compiler` and then evaluating it also counts as a mismatch.
+On the other hand, differences in `description` alone, or differences in expressions without `save_in_ommx=True` by themselves, do not raise this exception.
+However, if an expression referenced by a saved expression changes in type or shape, the saved expression is treated as having a different definition and raises this exception.
+Even when the referenced expression keeps the same type and shape and no exception is raised, the saved expression is still evaluated using the definition from when the `Compiler` was created, as in earlier releases.
+Because `Problem.eval` creates a new `Compiler` on every call, this exception does not occur with `Problem.eval` either.
+
+Previously, when the `Problem` had fewer expressions marked to be saved than the `Compiler`, evaluation succeeded without raising an exception.
+When an expression had the same name with a different definition, evaluation also succeeded without raising an exception, and the definition from when the `Compiler` was created was saved as the named function instead of the definition in the passed `Problem`.
+On the other hand, when the `Problem` had more expressions marked to be saved than the `Compiler` (including when an expression was added after creating the `Compiler`), `PanicException` was raised, which cannot be caught with `except Exception`.
+
+If your code is affected by this change and you do not need IDs to match the previous `Compiler`, create a new `Compiler` from the `Problem` you want to evaluate.
+If you need IDs to match across multiple `Problem`s, use the same names and definitions for expressions with `save_in_ommx=True` across all of them and reuse the same `Compiler`.
 
 ## Other Changes
 
