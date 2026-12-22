@@ -63,6 +63,46 @@ b = problem.Float("b", dict_keys=(K, N), partial_dict=True)
 problem.NamedExpr("E", (2 * b).sum())
 ```
 
+### バグ修正 2：同じ Compiler で繰り返し評価したときの Named Function の重複と ID 不整合の修正
+
+同じ {py:class}`~jijmodeling.Compiler` で {py:meth}`Compiler.eval_problem <jijmodeling.Compiler.eval_problem>` を繰り返し呼び出したときに、{py:meth}`~jijmodeling.Problem.NamedExpr` に `save_in_ommx=True` を指定して保存した {py:class}`ommx.NamedFunction` が重複し、{py:meth}`Compiler.get_named_function_id_by_name <jijmodeling.Compiler.get_named_function_id_by_name>` が誤った ID を返すことがある問題を修正しました。
+{py:meth}`Problem.eval <jijmodeling.Problem.eval>` は呼び出しのたびに新しい `Compiler` を作成するため、`Problem.eval` だけを使っていたコードには影響ありませんでした。
+
+これまでは、同じ `Compiler` で `eval_problem` を繰り返し呼び出すと、保存した Named Function が呼び出しのたびに追加され、二回目以降のインスタンスには同じ式の Named Function がいくつも含まれていました。
+このインスタンスを評価した解で、重複した Named Function の名前を `extract_named_functions` に渡すと、例外が発生していました。
+また、同じ `Compiler` で別の `Problem` を評価したときに、その `Problem` にはない式の Named Function までインスタンスに入ることがありました。
+さらに、`get_named_function_id_by_name` が返す ID も呼び出しのたびに変わり、保存した式が二つ以上あると、別の式の Named Function の ID が返ることがありました。
+例外は発生しないため、別の式の値を気づかずに読んでしまうおそれがありました。
+
+本リリースからは、同じ `Compiler` を使う限り、決定変数や制約条件と同様に Named Function の ID も呼び出しをまたいで変わりません。
+各インスタンスには、そのとき評価した `Problem` で保存を指定した式の Named Function だけが重複なく含まれ、`extract_named_functions` も正しい値を返します。
+
+```{code-cell} ipython3
+import jijmodeling as jm
+
+problem = jm.Problem("problem")
+x = problem.BinaryVar("x", shape=(3,))
+problem.NamedExpr("cost", 2 * x.sum(), save_in_ommx=True)
+problem.NamedExpr("weight", 3 * x.sum(), save_in_ommx=True)
+
+compiler = jm.Compiler.from_problem(problem, {})
+for _ in range(2):
+    instance = compiler.eval_problem(problem)
+    print([(f.id, f.name) for f in instance.named_functions])
+    print(compiler.get_named_function_id_by_name("cost"))
+```
+
+以前のリリースでは、このコードを実行すると次のように出力されていました。
+
+```text
+[(0, 'cost'), (1, 'weight')]
+{(): 0}
+[(0, 'cost'), (1, 'weight'), (2, 'weight')]
+{(): 1}
+```
+
+二回目の呼び出しでは `weight` の Named Function が重複して追加され、`cost` の ID として返った `1` は実際には `weight` の ID でした。
+
 ## その他の変更
 
 - 変更 1：

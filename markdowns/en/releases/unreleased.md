@@ -63,6 +63,46 @@ b = problem.Float("b", dict_keys=(K, N), partial_dict=True)
 problem.NamedExpr("E", (2 * b).sum())
 ```
 
+### Bugfix 2: Repeated evaluations with the same Compiler no longer duplicate named functions or return wrong IDs
+
+Fixed an issue where calling {py:meth}`Compiler.eval_problem <jijmodeling.Compiler.eval_problem>` repeatedly on the same {py:class}`~jijmodeling.Compiler` duplicated {py:class}`ommx.NamedFunction` entries saved via {py:meth}`~jijmodeling.Problem.NamedExpr` with `save_in_ommx=True` and could cause {py:meth}`Compiler.get_named_function_id_by_name <jijmodeling.Compiler.get_named_function_id_by_name>` to return wrong IDs.
+Because {py:meth}`Problem.eval <jijmodeling.Problem.eval>` creates a new `Compiler` on every call, code that only used `Problem.eval` was not affected.
+
+Previously, calling `eval_problem` repeatedly on the same `Compiler` added the saved named functions on every call, so instances from the second call onward contained duplicate named functions for the same expression.
+On a solution evaluated from such an instance, calling `extract_named_functions` with the name of a duplicated named function raised an exception.
+Evaluating a different `Problem` with the same `Compiler` could also include named functions for expressions that were not in that `Problem`.
+In addition, the IDs returned by `get_named_function_id_by_name` changed on every call, and when two or more expressions were saved, it could return the named function ID of a different expression.
+Because no exception was raised, you could unknowingly read the value of the wrong expression.
+
+Starting with this release, named function IDs remain the same across calls as long as you use the same `Compiler`, just like decision variable and constraint IDs.
+Each instance contains only the named functions for expressions marked to be saved in the evaluated `Problem`, with no duplicates, and `extract_named_functions` returns the correct values.
+
+```{code-cell} ipython3
+import jijmodeling as jm
+
+problem = jm.Problem("problem")
+x = problem.BinaryVar("x", shape=(3,))
+problem.NamedExpr("cost", 2 * x.sum(), save_in_ommx=True)
+problem.NamedExpr("weight", 3 * x.sum(), save_in_ommx=True)
+
+compiler = jm.Compiler.from_problem(problem, {})
+for _ in range(2):
+    instance = compiler.eval_problem(problem)
+    print([(f.id, f.name) for f in instance.named_functions])
+    print(compiler.get_named_function_id_by_name("cost"))
+```
+
+In earlier releases, running this code produced the following output:
+
+```text
+[(0, 'cost'), (1, 'weight')]
+{(): 0}
+[(0, 'cost'), (1, 'weight'), (2, 'weight')]
+{(): 1}
+```
+
+On the second call, the named function for `weight` was duplicated, and the ID `1` returned for `cost` was actually the ID of `weight`.
+
 ## Other Changes
 
 - Change 1
