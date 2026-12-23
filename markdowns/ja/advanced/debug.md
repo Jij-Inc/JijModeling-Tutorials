@@ -48,12 +48,12 @@ gcp_bad_modeling
 ```
 
 この定式化の良くない部分はどこでしょうか。 $\LaTeX$表示の目的関数と制約条件を一見すると、[グラフ彩色問題の定式化](https://jij-inc-jijzept-tutorials-ja.readthedocs-hosted.com/ja/latest/src/08_graph_coloring.html#id4)の通りになっているため、どこにもバグはないように思われます。
-ここで、 以下のように {py:meth}`Problem.generate_random_instance <jijmodeling.Problem.generate_random_instance>` を複数回実行してみましょう。
+ここで、 以下のように {py:meth}`Problem.generate_random_instance <jijmodeling.Problem.generate_random_instance>` を複数回実行してみましょう。頂点があるグラフは 0 色では塗り分けられないため、`options` を指定して、色の数 $N$ が 1 以上 5 以下になるようにしています（詳しくは[こちら](./generation)をご覧ください）。
 
 ```{code-cell} ipython3
 try:
     for _ in range(25):
-        _ = gcp_bad_modeling.generate_random_instance()
+        _ = gcp_bad_modeling.generate_random_instance(options={"N": {"value": range(1, 6)}})
 except jm.ModelingError as e:
     print(e)
 ```
@@ -84,7 +84,7 @@ gcp_good_modeling
 
 ```{code-cell} ipython3
 for _ in range(25):
-    _ = gcp_good_modeling.generate_random_instance()
+    _ = gcp_good_modeling.generate_random_instance(options={"N": {"value": range(1, 6)}})
 ```
 
 エラーなく {py:meth}`Problem.generate_random_instance <jijmodeling.Problem.generate_random_instance>` を通すことが出来ました。この結果は、プレースホルダーの定義に従っているインスタンスデータをランダムに入れてもエラーが発生し難くなったこと、すなわち、数理モデルの定義のバグが少なくなったことを示しています。

@@ -48,12 +48,12 @@ gcp_bad_modeling
 ```
 
 What is wrong with this formulation? At first glance, the objective function and constraints in the $\LaTeX$ display look exactly as shown in the [graph coloring formulation](https://jij-inc-jijzept-tutorials-en.readthedocs-hosted.com/en/latest/src/08_graph_coloring.html#id4), so it may seem that there is no bug.
-Now, let us run {py:meth}`Problem.generate_random_instance <jijmodeling.Problem.generate_random_instance>` multiple times as follows.
+Now, let us run {py:meth}`Problem.generate_random_instance <jijmodeling.Problem.generate_random_instance>` multiple times as follows. A graph that has vertices cannot be colored with zero colors, so we use `options` to generate between 1 and 5 colors (see [here](./generation) for details).
 
 ```{code-cell} ipython3
 try:
     for _ in range(25):
-        _ = gcp_bad_modeling.generate_random_instance()
+        _ = gcp_bad_modeling.generate_random_instance(options={"N": {"value": range(1, 6)}})
 except jm.ModelingError as e:
     print(e)
 ```
@@ -84,7 +84,7 @@ Now, let us verify again whether this fix has removed the bug.
 
 ```{code-cell} ipython3
 for _ in range(25):
-    _ = gcp_good_modeling.generate_random_instance()
+    _ = gcp_good_modeling.generate_random_instance(options={"N": {"value": range(1, 6)}})
 ```
 
 This runs {py:meth}`Problem.generate_random_instance <jijmodeling.Problem.generate_random_instance>` without errors. This result indicates that errors are less likely to occur even when randomly injecting instance data that follows the placeholder definitions, in other words, that there are fewer bugs in the model definition.
