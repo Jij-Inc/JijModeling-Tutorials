@@ -170,6 +170,7 @@ assert constraint2.function.almost_equal(constraint1.function)
 {py:meth}`~jijmodeling.Compiler.eval_problem` の第 1 引数の {py:class}`~jijmodeling.Problem` オブジェクト
 :    インスタンスにコンパイルしたい {py:class}`~jijmodeling.Problem` オブジェクトを指定します。
      {py:class}`~jijmodeling.Compiler` オブジェクトは特定の {py:class}`~jijmodeling.Problem` に限定されたものではなく、決定変数やプレースホルダーが一致しているような複数の {py:class}`~jijmodeling.Problem` オブジェクトに対して使い回すことができるため、このような形になっています。
+     ただし、{doc}`名前つき式 <../advanced/named_expr>` に `save_in_ommx=True` を指定している場合は、その名前と定義も一致している必要があり、一致しないと `eval_problem` が `ModelingError` を発生させます。
 :::
 
 単純に {py:class}`~jijmodeling.Problem` をインスタンスにコンパイルするだけであれば {py:meth}`Problem.eval() <jijmodeling.Problem.eval>` メソッドを使うのが手軽ですが、 {py:class}`~jijmodeling.Compiler` オブジェクトは {py:meth}`~jijmodeling.Compiler.get_constraint_id_by_name` や {py:meth}`~jijmodeling.Compiler.get_decision_variable_by_name` メソッドなどを使ってモデルの制約条件や決定変数の OMMX 側での ID の情報を取得することもできます。
@@ -188,6 +189,8 @@ compiler.eval_function(jm.sum(x_.roll(1) * x_) - 1)
 この機能は、同じパラメーターを持ちつつ制約条件や目的関数を変化させた複数のモデルを同時にコンパイルし、結果を比較する用途などに便利です。
 逆に、{py:meth}`jijmodeling.Problem.eval` メソッドは毎回新しい {py:class}`~jijmodeling.Compiler` オブジェクトを作成するため、呼び出しの度に ID と決定変数や制約条件の対応関係が変わってしまう可能性があります。
 ID の対応関係を保持したい場合、単一の {py:class}`~jijmodeling.Compiler` オブジェクトを作成し {py:meth}`jijmodeling.Compiler.eval_problem` メソッドを呼び出すようにしてください。
+なお、{doc}`名前つき式 <../advanced/named_expr>` に `save_in_ommx=True` を指定している場合は、使い回すモデルの間でその名前と定義も一致している必要があり、一致しないと `eval_problem` が `ModelingError` を発生させます。
+これらの名前つき式から作られる Named Function の ID も、決定変数や制約条件と同様に、同じ `Compiler` を使う限り変わりません。
 
 :::{admonition} OMMX SDK を用いた問題の変形
 :class: tip

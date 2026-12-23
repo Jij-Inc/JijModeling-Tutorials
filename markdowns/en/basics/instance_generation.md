@@ -176,6 +176,7 @@ The {py:class}`~jijmodeling.Problem` argument to {py:meth}`~jijmodeling.Compiler
 :    Specifies the {py:class}`~jijmodeling.Problem` you want to compile into an instance.
      A {py:class}`~jijmodeling.Compiler` is not tied to a single problem, and can be reused for
      multiple {py:class}`~jijmodeling.Problem` objects that share placeholders and decision variables.
+     However, if any {doc}`named expressions <../advanced/named_expr>` have `save_in_ommx=True`, their names and definitions must also match; otherwise, `eval_problem` raises `ModelingError`.
 :::
 
 If you only need to compile a {py:class}`~jijmodeling.Problem` into an instance,
@@ -205,6 +206,8 @@ cases like compiling multiple models with the same parameters but different obje
 and comparing their results.
 On the other hand, since each call to {py:meth}`jijmodeling.Problem.eval` creates a new Compiler, IDs for the same decision variables and constraints may differ between generated instances.
 When IDs must remain consistent, create one {py:class}`~jijmodeling.Compiler` explicitly and reuse {py:meth}`jijmodeling.Compiler.eval_problem`.
+Note that if any {doc}`named expressions <../advanced/named_expr>` have `save_in_ommx=True`, their names and definitions must also match across the models; otherwise, `eval_problem` raises `ModelingError`.
+Just like decision variables and constraints, the IDs of the named functions created from those named expressions also remain unchanged as long as you use the same `Compiler`.
 
 :::{admonition} Transforming problems with the OMMX SDK
 :class: tip
